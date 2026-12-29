@@ -17,15 +17,21 @@ An exact match ends with:
 verified: 7/7 deterministic replayed, 6/6 sealed verified
 ```
 
-### Numerical replay on macOS arm64
+### Numerical replay by platform
 
-With Python 3.11.15 and NumPy 2.4.6 linked to Accelerate, the locked inputs
+On macOS arm64 with Python 3.11.15 and NumPy 2.4.6 linked to Accelerate, the locked inputs
 replayed 4/7 deterministic artifacts byte-for-byte and verified 6/6 sealed
 artifacts. Only `rubato_slope` differed in the phonology records (maximum
 absolute difference 4.45e-16 or less). This changes the feature set and
 historical evidence hashes. The strict replay returns failure in this case.
 Keep the original release and its digests intact. Two fresh runs on that
 environment produced identical evidence.
+
+On Linux x86-64 with Python 3.11.18 and NumPy 2.4.6, the strict check matched
+3/7 deterministic artifacts and all 6 sealed artifacts. The duration gate
+file also differed, although its pass decision matched. Both input hashes
+matched on both platforms. Replaying the prior revision `158ea48` on each
+machine produced the same set of failures as the integrated code.
 
 ## What is replayed vs. sealed
 

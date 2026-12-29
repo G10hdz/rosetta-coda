@@ -85,6 +85,26 @@ uv run --frozen --offline python -m pytest tests/test_acoustic.py
 uv run --frozen --offline python -m scripts.acoustic_summary | diff - demo/acoustic-summary.json
 ```
 
+To derive two local CSVs from the verified pair, run
+
+```sh
+uv run --frozen --offline python -m scripts.export_acoustic "$CODA_RESULTS" "$CODA_CV" artifacts/model/tables
+```
+
+`fifth-click-errors.csv` gives the sample size and three mean absolute errors
+for each individual. Keep the six fixed-test rows separate from the 29
+leave-one-out rows. The fixed errors are recomputed from predictions. The
+refit errors come from the checked fold summaries.
+
+`fifth-click-predictions.csv` contains 451 fixed-test estimates in milliseconds
+from the linear model and neural net. Join `dominica:<codaNUM2018>` and
+`whale_id` to `codaNUM2018` and `IDN` in the
+[pinned Dominica table](https://github.com/pratyushasharma/sw-combinatoriality/blob/7228c8eed2cc27ddd23b74c51aeccec9d762389e/data/DominicaCodas.csv)
+from [Sharma et al. (2024)](https://doi.org/10.1038/s41467-024-47221-8).
+For each prediction, take the absolute difference from `1000 × ICI4`.
+The repeat baseline uses `1000 × ICI3`, with small float32 rounding differences.
+The output omits observed intervals, repeated gaps and model weights.
+
 The verifier checks the source digest, partition membership and sizes,
 test coverage, the four observed gaps and the repeat baseline. It recomputes
 all three errors overall and by whale from the supplied predictions.

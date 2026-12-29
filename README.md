@@ -91,7 +91,7 @@ uv run python -m scripts.replay_release
 ```
 
 See [REPRODUCE.md](REPRODUCE.md) for the replay boundary and the known
-floating-point discrepancy on macOS arm64.
+checksum differences on macOS arm64 and Linux x86-64.
 
 ### Local research API
 
