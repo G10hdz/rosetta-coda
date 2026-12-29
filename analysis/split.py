@@ -5,9 +5,7 @@ import hashlib
 SPLIT_SEED = "calibration-v1"
 
 
-def split_whales(
-    whale_ids: list[str], seed: str = SPLIT_SEED
-) -> dict[str, list[str]]:
+def split_whales(whale_ids: list[str], seed: str = SPLIT_SEED) -> dict[str, list[str]]:
     """Deterministic grouped split: sha256(whale_id + seed) as int mod 2.
 
     Concatenation is `whale_id + seed` with no separator, matching SPEC-012.

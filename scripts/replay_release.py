@@ -8,6 +8,7 @@ is hash-verified against the manifest and schema-validated.
 Usage:
     uv run python -m scripts.replay_release [--release-dir artifacts/release]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -62,7 +63,9 @@ def historical_evidence_hash(run_dir: Path) -> str:
             for name in ("spectral_quality", "formants", "edge_coarticulation")
         ],
     }
-    return hashlib.sha256((json.dumps(evidence, indent=2, sort_keys=True) + "\n").encode()).hexdigest()
+    return hashlib.sha256(
+        (json.dumps(evidence, indent=2, sort_keys=True) + "\n").encode()
+    ).hexdigest()
 
 
 def replay(release_dir: Path) -> dict:
@@ -98,15 +101,18 @@ def replay(release_dir: Path) -> dict:
             entry = manifest["artifacts"].get(name)
             if entry is None:
                 checks.append(
-                    {"kind": "deterministic", "name": name, "ok": False,
-                     "error": "missing from manifest"}
+                    {
+                        "kind": "deterministic",
+                        "name": name,
+                        "ok": False,
+                        "error": "missing from manifest",
+                    }
                 )
                 continue
             replay_path = replay_dir / Path(entry["path"]).name
             if not replay_path.exists():
                 checks.append(
-                    {"kind": "deterministic", "name": name, "ok": False,
-                     "error": "not regenerated"}
+                    {"kind": "deterministic", "name": name, "ok": False, "error": "not regenerated"}
                 )
                 continue
             actual = sha256_file(replay_path)
@@ -126,10 +132,7 @@ def replay(release_dir: Path) -> dict:
         entry = manifest["artifacts"].get(name)
         sealed_path = release_dir / Path(entry["path"]).name if entry else None
         if entry is None or not sealed_path.exists():
-            checks.append(
-                {"kind": "sealed", "name": name, "ok": False,
-                 "error": "missing"}
-            )
+            checks.append({"kind": "sealed", "name": name, "ok": False, "error": "missing"})
             continue
         actual = sha256_file(sealed_path)
         ok = actual == entry["sha256"]
@@ -162,19 +165,16 @@ def _result(state: str, manifest: dict, checks: list[dict]) -> dict:
         "deterministic_replayed": sum(
             1 for c in checks if c["kind"] == "deterministic" and c["ok"]
         ),
-        "sealed_verified": sum(
-            1 for c in checks if c["kind"] == "sealed" and c["ok"]
-        ),
+        "sealed_verified": sum(1 for c in checks if c["kind"] == "sealed" and c["ok"]),
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--release-dir", type=Path, default=Path("artifacts/release"))
     parser.add_argument(
-        "--release-dir", type=Path, default=Path("artifacts/release")
+        "--json", type=Path, default=None, help="Optionally write the replay report JSON here"
     )
-    parser.add_argument("--json", type=Path, default=None,
-                        help="Optionally write the replay report JSON here")
     args = parser.parse_args()
     report = replay(args.release_dir)
     if args.json:

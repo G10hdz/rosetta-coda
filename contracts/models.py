@@ -88,8 +88,7 @@ class CodaRecord(BaseModel):
         actual = len(self.icis_s)
         if actual != expected:
             raise ValueError(
-                f"ICI count {actual} != click_count - 1 ({expected}) "
-                f"for coda {self.coda_id}"
+                f"ICI count {actual} != click_count - 1 ({expected}) for coda {self.coda_id}"
             )
         return self
 

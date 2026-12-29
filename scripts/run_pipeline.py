@@ -106,15 +106,11 @@ def run_pipeline(
     events: list[dict] = []
 
     artifact_paths: dict[str, Path] = {}
-    artifact_paths["load"] = write_json_atomic(
-        loaded, run_dir / "spec-002-load.json"
-    )
+    artifact_paths["load"] = write_json_atomic(loaded, run_dir / "spec-002-load.json")
     artifact_paths["normalization"] = write_json_atomic(
         normalized, run_dir / "spec-003-normalization.json"
     )
-    artifact_paths["gate"] = write_json_atomic(
-        gate, run_dir / "spec-004-duration-gate.json"
-    )
+    artifact_paths["gate"] = write_json_atomic(gate, run_dir / "spec-004-duration-gate.json")
     events.append({"seq": len(events), "stage": "foundation", "state": gate.state.value})
 
     extraction = extract_all(loaded, codamd_path=codamd_path)
@@ -122,15 +118,17 @@ def run_pipeline(
         extraction, run_dir / "spec-005-extraction.json"
     )
     features, feature_set = build_feature_set(extraction, normalized)
-    artifact_paths["phonology"] = write_jsonl_atomic(
-        features, run_dir / "spec-007-phonology.jsonl"
-    )
+    artifact_paths["phonology"] = write_jsonl_atomic(features, run_dir / "spec-007-phonology.jsonl")
     artifact_paths["featureset"] = write_json_atomic(
         feature_set, run_dir / "spec-007-featureset.json"
     )
     events.append(
-        {"seq": len(events), "stage": "features", "state": "ok",
-         "n_partition": feature_set.n_gate_partition}
+        {
+            "seq": len(events),
+            "stage": "features",
+            "state": "ok",
+            "n_partition": feature_set.n_gate_partition,
+        }
     )
 
     inputs = {
@@ -163,21 +161,15 @@ def run_pipeline(
         artifact_paths["model_calls"] = write_jsonl_atomic(
             call_records, run_dir / "spec-008-model-calls.jsonl"
         )
-    events.append(
-        {"seq": len(events), "stage": "analyst", "state": model_state}
-    )
+    events.append({"seq": len(events), "stage": "analyst", "state": model_state})
 
     ranked = rank_candidates(
         candidates, evidence_doc, evidence_manifest={"analyst_evidence_sha256": evidence_sha}
     )
-    calibration = evaluate_claims(
-        feature_set.partition_features, ranked, evidence_doc
-    )
+    calibration = evaluate_claims(feature_set.partition_features, ranked, evidence_doc)
     language_hits = lint_calibration_language(calibration)
     if language_hits:
-        raise ValueError(
-            f"calibration language lint failed: {language_hits}"
-        )
+        raise ValueError(f"calibration language lint failed: {language_hits}")
     artifact_paths["calibration"] = write_json_atomic(
         calibration, run_dir / "spec-012-calibration.json"
     )
@@ -186,14 +178,12 @@ def run_pipeline(
     )
     artifact_paths["ranked"] = write_jsonl_atomic(
         [e.model_dump(mode="json") for e in ranked.ranked],
-        run_dir / "spec-009-ranked-hypotheses.jsonl"
+        run_dir / "spec-009-ranked-hypotheses.jsonl",
     )
     artifact_paths["ranked_doc"] = write_json_atomic(
         ranked, run_dir / "spec-009-ranked-hypotheses.json"
     )
-    events.append(
-        {"seq": len(events), "stage": "interpretation", "state": ranked.state}
-    )
+    events.append({"seq": len(events), "stage": "interpretation", "state": ranked.state})
 
     stage_hashes = {name: sha256_file(path) for name, path in artifact_paths.items()}
     evidence_manifest_sha = hashlib.sha256(
@@ -212,9 +202,7 @@ def run_pipeline(
 
     report = build_report(run_dir)
     report = report.model_copy(update={"manifest_sha256": evidence_manifest_sha})
-    artifact_paths["report_json"] = write_json_atomic(
-        report, run_dir / "spec-010-report.json"
-    )
+    artifact_paths["report_json"] = write_json_atomic(report, run_dir / "spec-010-report.json")
     report_md = render_markdown(report)
     md_path = run_dir / "spec-010-report.md"
     md_path.write_text(report_md, encoding="utf-8")
