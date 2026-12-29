@@ -27,9 +27,7 @@ _FORBIDDEN_LANGUAGE = (
 def _whale_diffs_on(
     features: list[PhonologyFeature], feature: str, whales: set[str]
 ) -> dict[str, float]:
-    by_whale: dict[str, dict[str, list[float]]] = defaultdict(
-        lambda: defaultdict(list)
-    )
+    by_whale: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     for f in features:
         if f.whale_id_raw in whales and f.vowel in ("a", "i"):
             value = getattr(f, feature, None)
@@ -38,10 +36,9 @@ def _whale_diffs_on(
     diffs: dict[str, float] = {}
     for whale, vowel_values in by_whale.items():
         if vowel_values.get("a") and vowel_values.get("i"):
-            diffs[whale] = (
-                sum(vowel_values["a"]) / len(vowel_values["a"])
-                - sum(vowel_values["i"]) / len(vowel_values["i"])
-            )
+            diffs[whale] = sum(vowel_values["a"]) / len(vowel_values["a"]) - sum(
+                vowel_values["i"]
+            ) / len(vowel_values["i"])
     return diffs
 
 
@@ -61,9 +58,7 @@ def _claim_contrast_refs(
             contrasts.extend(
                 item
                 for item in value
-                if isinstance(item, dict)
-                and "feature" in item
-                and "a_minus_i" in item
+                if isinstance(item, dict) and "feature" in item and "a_minus_i" in item
             )
     return contrasts
 
@@ -82,8 +77,7 @@ def evaluate_claims(
     caveats: list[str] = []
     if len(whales) <= 4:
         caveats.append(
-            f"{len(whales)} resolved whales; split is illustrative, not a "
-            "powered evaluation"
+            f"{len(whales)} resolved whales; split is illustrative, not a powered evaluation"
         )
     if not holdout or not groups["fit"]:
         return CalibrationReport(
@@ -158,11 +152,7 @@ def evaluate_claims(
         )
 
     decided_claims = [c.replicated for c in claims if c.replicated is not None]
-    rate = (
-        sum(1 for r in decided_claims if r) / len(decided_claims)
-        if decided_claims
-        else None
-    )
+    rate = sum(1 for r in decided_claims if r) / len(decided_claims) if decided_claims else None
     return CalibrationReport(
         split_seed=seed,
         groups=groups,
@@ -177,9 +167,7 @@ def lint_calibration_language(report: CalibrationReport) -> list[str]:
     """Return forbidden-language hits in the serialized report (must be empty)."""
     text = json.dumps(report.model_dump(mode="json"), sort_keys=True)
     hits = [
-        pattern
-        for pattern in _FORBIDDEN_LANGUAGE
-        if re.search(pattern, text, flags=re.IGNORECASE)
+        pattern for pattern in _FORBIDDEN_LANGUAGE if re.search(pattern, text, flags=re.IGNORECASE)
     ]
     return hits
 
@@ -192,9 +180,7 @@ def apply_calibration_labels(
     """Upgrade evaluated claims to empirically_checked with the report hash."""
     if report.state != "ok":
         return ranked
-    evaluated_refs = {
-        claim.claim_ref for claim in report.claims if claim.replicated is not None
-    }
+    evaluated_refs = {claim.claim_ref for claim in report.claims if claim.replicated is not None}
     for entry in ranked.ranked:
         if f"hypotheses.jsonl#rank-{entry.rank}" in evaluated_refs:
             entry.uncertainty = {

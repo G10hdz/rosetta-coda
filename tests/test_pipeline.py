@@ -59,7 +59,9 @@ def test_run_isolates_analyst_and_preserves_identical_input_runs(tmp_path, monke
     assert historical_evidence_hash(release) == manifest["artifacts"]["evidence"]["sha256"]
     loaded = LoadResult.model_validate_json((release / "spec-002-load.json").read_bytes())
     gate = GateResult.model_validate_json((release / "spec-004-duration-gate.json").read_bytes())
-    extraction = ExtractionResult.model_validate_json((release / "spec-005-extraction.json").read_bytes())
+    extraction = ExtractionResult.model_validate_json(
+        (release / "spec-005-extraction.json").read_bytes()
+    )
     monkeypatch.setattr(pipeline, "load_dominica_codas", lambda *a, **kw: loaded)
     monkeypatch.setattr(pipeline, "run_duration_gate", lambda path: gate)
     monkeypatch.setattr(pipeline, "extract_all", lambda *a, **kw: extraction)
@@ -75,7 +77,9 @@ def test_run_isolates_analyst_and_preserves_identical_input_runs(tmp_path, monke
     assert first != second
     assert (first / "manifest.json").read_bytes() == original
     assert (second / "spec-008-analyst-evidence.json").read_bytes() == evidence
-    assert (second / "spec-007-featureset.json").read_bytes() != (first / "spec-007-featureset.json").read_bytes()
+    assert (second / "spec-007-featureset.json").read_bytes() != (
+        first / "spec-007-featureset.json"
+    ).read_bytes()
     calibration = json.loads((second / "spec-012-calibration.json").read_text())
     assert calibration["groups"]["holdout"] == ["PINCHY"]
     assert calibration["state"] == "indeterminate"

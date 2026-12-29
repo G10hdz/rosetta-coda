@@ -201,9 +201,7 @@ def _structured_call(
         call_id=call_id,
         model=model,
         reasoning_effort=reasoning_effort,
-        params_hash=hashlib.sha256(
-            json.dumps(params, sort_keys=True).encode()
-        ).hexdigest(),
+        params_hash=hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest(),
         request_sha256=request_hash,
         response=parsed,
         usage={
@@ -230,9 +228,8 @@ def generate_hypothesis(
         raise ValueError("hypothesis generation requires a passing scientific gate")
 
     document = gate.model_dump(mode="json")
-    instructions = (
-        "Propose exactly one falsifiable hypothesis.\n"
-        + INSTRUCTIONS.replace("hypotheses", "hypothesis", 1)
+    instructions = "Propose exactly one falsifiable hypothesis.\n" + INSTRUCTIONS.replace(
+        "hypotheses", "hypothesis", 1
     )
     parsed, _record = _structured_call(
         document,
