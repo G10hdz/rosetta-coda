@@ -28,6 +28,18 @@ available to the animal and what it did, including when it disengaged.
 
 ---
 
+## Fifth-click results
+
+How long is the gap between the fourth and fifth clicks of a known five-click
+coda? The neural net averaged 9.70 ms of error across 451 test codas, versus
+15.02 ms for repeating the previous gap. Giving each of the six whales equal
+weight reverses the ranking. One whale contributed 255 codas.
+
+Explore the [errors by whale](results/fifth-click-errors.csv) and
+[451 predictions with source keys](results/fifth-click-predictions.csv).
+The [results guide](results/README.md) explains how to verify the numbers
+and why timing alone cannot tell us what the whales meant.
+
 ## Overview
 
 Sperm whales produce rhythmic click patterns called *codas*. Rosetta Coda provides a reproducible pipeline to:
@@ -106,8 +118,8 @@ deployment serves static artifacts instead of a live endpoint.
 ### Site and deployment status
 
 The [live site](https://rosetta-coda.vercel.app) still serves the previous
-release. Automatic Vercel builds for `feature/coda-studio` and `main` are
-paused in `vercel.json`. The routes below describe this revision.
+release. Automatic Vercel builds for `main` and the two review branches
+are paused in `vercel.json`. The routes below describe this revision.
 
 - `/`: fifth-click instrument with the SPEC-004 duration study below
 - `/marea/`: Lady Oracle's seven rhythms in Spanish
@@ -119,8 +131,8 @@ paused in `vercel.json`. The routes below describe this revision.
 ### Demo site (local preview)
 
 Serve the repository root on loopback. The decoder opens local files in
-the browser. The [evidence page](research/index.html) shows aggregate errors
-and the historical duration study.
+the browser. The [evidence page](research/index.html) shows aggregate errors,
+links to both CSVs and the historical duration study.
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1

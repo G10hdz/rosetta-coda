@@ -36,6 +36,8 @@ coda-results*.json
 coda-cross-validation*.json
 fifth-click-errors.csv
 fifth-click-predictions.csv
+!/results/fifth-click-errors.csv
+!/results/fifth-click-predictions.csv
 demo/acoustic-results.json
 demo/acoustic-cross-validation.json
 external/

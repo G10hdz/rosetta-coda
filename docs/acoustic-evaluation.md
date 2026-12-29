@@ -74,10 +74,11 @@ population-wide advantage.
 
 The [evidence page](../research/index.html) reports rounded group means
 and the [timing contrasts](../demo/acoustic-summary.json) from the sealed
-release. Model weights, individual errors and cross-validation exports stay
-local. To check the two original files against the release and both tables,
-set `CODA_RESULTS` and `CODA_CV` to their local paths, then run these commands
-from the repository root.
+release. The [public results](../results/README.md) include errors by whale
+and fixed-test predictions. The original model exports and weights stay local.
+To check both original files against the release and the published tables,
+set `CODA_RESULTS` and `CODA_CV` to their paths, then run these commands from
+the repository root.
 
 ```sh
 uv run --frozen --offline python -m scripts.verify_acoustic "$CODA_RESULTS" --cross-validation "$CODA_CV"

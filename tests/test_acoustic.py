@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import os
 import re
+from collections import defaultdict
 from pathlib import Path
 from statistics import fmean
 
@@ -13,6 +15,7 @@ from scripts.acoustic_summary import summarize
 from scripts.export_acoustic import export_tables
 from scripts.verify_acoustic import (
     SOURCE,
+    unique_codas,
     verify_cross_validation,
     verify_predictions,
     verify_results,
@@ -40,6 +43,69 @@ def test_evidence_page_keeps_the_exports_local():
         text = Path(path).read_text()
         assert "acoustic-cross-validation.json" not in text
         assert "acoustic-results.json" not in text
+
+
+def test_public_tables_reproduce_the_displayed_errors():
+    release = json.loads((SOURCE.parent / "manifest.json").read_bytes())
+    records = unique_codas({"source_sha256": release["artifacts"]["load"]["sha256"]}, SOURCE)
+    groups = defaultdict(list)
+    for key, row in records.items():
+        groups[row["whale_id"]].append(key)
+    assert (len(records), len(groups)) == (2164, 29)
+
+    def read_rows(filename, fields):
+        with (Path("results") / filename).open(newline="", encoding="utf-8") as stream:
+            reader = csv.DictReader(stream)
+            assert reader.fieldnames == fields
+            rows = list(reader)
+        assert all(None not in row and all(row.values()) for row in rows)
+        return rows
+
+    estimates = read_rows(
+        "fifth-click-predictions.csv", ["coda_id", "whale_id", "linear_ms", "predicted_ms"]
+    )
+    test = {"5130", "5133", "5560", "5563", "5987", "6052"}
+    predictions = {row["coda_id"]: row for row in estimates}
+    assert len(predictions) == len(estimates) == 451
+    assert predictions.keys() == {key for whale in test for key in groups[whale]}
+    for key, row in predictions.items():
+        assert row["whale_id"] == records[key]["whale_id"]
+        assert all(
+            math.isfinite(float(row[k])) and float(row[k]) >= 0
+            for k in ("linear_ms", "predicted_ms")
+        )
+
+    metrics = ["baseline_mae_ms", "linear_mae_ms", "mlp_mae_ms"]
+    scores = read_rows("fifth-click-errors.csv", ["evaluation", "whale_id", "n", *metrics])
+    assert len(scores) == 35
+    for label, whales, table in [
+        ("fixed", test, "fixed-errors"),
+        ("leave_one_out", groups.keys(), "refit-errors"),
+    ]:
+        rows = {r["whale_id"]: r for r in scores if r["evaluation"] == label}
+        assert rows.keys() == whales
+        for whale, row in rows.items():
+            keys = groups[whale]
+            assert int(row["n"]) == len(keys)
+            assert all(math.isfinite(float(row[k])) and float(row[k]) >= 0 for k in metrics)
+            observed = {key: records[key]["icis_s"][3] * 1000 for key in keys}
+            repeat = fmean(abs(records[k]["icis_s"][2] * 1000 - observed[k]) for k in keys)
+            assert float(row["baseline_mae_ms"]) == pytest.approx(repeat, abs=1e-4)
+            if label == "fixed":
+                for field, metric in (
+                    ("linear_ms", "linear_mae_ms"),
+                    ("predicted_ms", "mlp_mae_ms"),
+                ):
+                    mae = fmean(abs(float(predictions[k][field]) - observed[k]) for k in keys)
+                    assert float(row[metric]) == pytest.approx(mae, abs=1e-9)
+        cells = []
+        for metric in metrics:
+            per_coda = sum(int(r["n"]) * float(r[metric]) for r in rows.values()) / sum(
+                int(r["n"]) for r in rows.values()
+            )
+            per_whale = fmean(float(r[metric]) for r in rows.values())
+            cells.extend([f"{per_coda:.2f}", f"{per_whale:.2f}"])
+        assert displayed_errors(table) == cells
 
 
 @pytest.fixture
@@ -140,6 +206,8 @@ def test_only_derived_results_leave_the_local_exports(report, tmp_path):
     result["examples"][0]["extra"] = "private"
     next(iter(cv["by_whale"].values()))["extra"] = "private"
     export_tables(result, cv, tmp_path)
+    for filename in ("fifth-click-errors.csv", "fifth-click-predictions.csv"):
+        assert (tmp_path / filename).read_bytes() == (Path("results") / filename).read_bytes()
     errors = list(csv.DictReader((tmp_path / "fifth-click-errors.csv").read_text().splitlines()))
     assert len(errors) == 6 + 29
     assert list(errors[0]) == [
