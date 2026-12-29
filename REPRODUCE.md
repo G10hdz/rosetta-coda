@@ -47,3 +47,31 @@ run id is derived from input hashes, so identical inputs always produce the
 same run directory.
 
 Environment: Python 3.11+, dependencies locked in `uv.lock`.
+
+## Predict the last gap of a five-click coda
+
+Run `python scripts/train_coda.py` from the repository root with PyTorch installed.
+Set `REQUIRE_GPU=1` to reject a CPU fallback. The script uses the pinned release
+file or downloads that same revision if absent. It verifies the SHA-256 before fitting.
+Run `python -m pytest tests/test_coda_prediction.py` with PyTorch to exercise the
+experiment. The tests skip when this optional dependency is absent.
+
+Inputs are the first three gaps of a known five-click sequence. The task assumes
+the fifth click exists. It cannot detect coda boundaries or infer meanings.
+Only resolved identities are eligible. Both copies of two duplicate timing
+sequences are excluded. Individual identity selects folds and is never a feature.
+
+The script writes two files under `artifacts/model/`.
+
+- `coda-results.json` contains a fixed split by whale (17 training, 6 calibration,
+  6 test), saved weights, timing predictions and absolute errors by individual.
+  The calibration 90th percentile describes errors on that split. It carries no
+  coverage guarantee on new animals.
+- `coda-cross-validation.json` reports an exploratory refit for each of the 29
+  animals, using the other 28 for training. Each coda receives one out-of-fold
+  prediction. These refits reuse the corpus and do not constitute independent
+  replication. They never replace the fixed-split weights.
+
+Compare the mean absolute error across codas with the mean of the individual
+errors. Animals with many recordings dominate the former. Keep both files
+from the same run together. CPU and GPU results can differ despite fixed seeds.

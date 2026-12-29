@@ -31,6 +31,7 @@ Thumbs.db
 
 # Project-specific
 artifacts/runs/
+artifacts/model/
 external/
 
 # Lock file (keep for reproducibility)
