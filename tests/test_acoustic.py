@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import os
 import re
@@ -9,6 +10,7 @@ from statistics import fmean
 import pytest
 
 from scripts.acoustic_summary import summarize
+from scripts.export_acoustic import export_tables
 from scripts.verify_acoustic import (
     SOURCE,
     verify_cross_validation,
@@ -128,3 +130,41 @@ def test_exploratory_folds_match_source_and_fixed_export(report):
     cv["summary"]["mlp"]["wins_vs_baseline"] += 1
     with pytest.raises(ValueError, match="incorrect cross-validation"):
         verify_cross_validation(cv, report)
+
+
+def test_only_derived_results_leave_the_local_exports(report, tmp_path):
+    if not os.getenv("CODA_CV"):
+        pytest.skip("Set CODA_CV to check the local cross-validation export")
+    result = json.loads(Path(os.environ["CODA_RESULTS"]).read_bytes())
+    cv = json.loads(Path(os.environ["CODA_CV"]).read_bytes())
+    result["examples"][0]["extra"] = "private"
+    next(iter(cv["by_whale"].values()))["extra"] = "private"
+    export_tables(result, cv, tmp_path)
+    errors = list(csv.DictReader((tmp_path / "fifth-click-errors.csv").read_text().splitlines()))
+    assert len(errors) == 6 + 29
+    assert list(errors[0]) == [
+        "evaluation",
+        "whale_id",
+        "n",
+        "baseline_mae_ms",
+        "linear_mae_ms",
+        "mlp_mae_ms",
+    ]
+    for label, source in (("fixed", report), ("leave_one_out", cv)):
+        observed = {row["whale_id"]: row for row in errors if row["evaluation"] == label}
+        assert observed.keys() == source["by_whale"].keys()
+        for whale, row in observed.items():
+            for key in list(row)[2:]:
+                assert float(row[key]) == source["by_whale"][whale][key]
+    predictions = list(
+        csv.DictReader((tmp_path / "fifth-click-predictions.csv").read_text().splitlines())
+    )
+    assert len(predictions) == len({row["coda_id"] for row in predictions}) == 451
+    assert list(predictions[0]) == ["coda_id", "whale_id", "linear_ms", "predicted_ms"]
+    assert predictions == [
+        {key: str(row[key]) for key in predictions[0]} for row in result["examples"]
+    ]
+    result["examples"][0]["predicted_ms"] += 1
+    with pytest.raises(ValueError):
+        export_tables(result, cv, tmp_path / "rejected")
+    assert not (tmp_path / "rejected").exists()
