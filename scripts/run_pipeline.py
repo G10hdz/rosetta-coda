@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 
 from analysis.calibration import (
@@ -98,8 +99,10 @@ def run_pipeline(
         input_hash=loaded.dataset_hash,
     )
     gate = run_duration_gate(str(codamd_path))
-    run_id = f"pipeline-{loaded.dataset_hash[:12]}-{gate.codamd_hash[:12]}"
-    run_dir = artifacts_root / run_id
+    prefix = f"pipeline-{loaded.dataset_hash[:12]}-{gate.codamd_hash[:12]}-fit-v2-"
+    artifacts_root.mkdir(parents=True, exist_ok=True)
+    run_dir = Path(tempfile.mkdtemp(prefix=prefix, dir=artifacts_root))
+    run_id = run_dir.name
     events: list[dict] = []
 
     artifact_paths: dict[str, Path] = {}
@@ -146,14 +149,7 @@ def run_pipeline(
         )
         return run_dir, gate.state.value
 
-    stage_hashes = {
-        name: sha256_file(path) for name, path in artifact_paths.items()
-    }
-    evidence = build_analyst_evidence(
-        gate,
-        feature_set,
-        evidence_manifest=stage_hashes,
-    )
+    evidence = build_analyst_evidence(gate, feature_set)
     artifact_paths["evidence"] = write_json_atomic(
         evidence, run_dir / "spec-008-analyst-evidence.json"
     )
@@ -199,9 +195,7 @@ def run_pipeline(
         {"seq": len(events), "stage": "interpretation", "state": ranked.state}
     )
 
-    stage_hashes.update(
-        {name: sha256_file(path) for name, path in artifact_paths.items()}
-    )
+    stage_hashes = {name: sha256_file(path) for name, path in artifact_paths.items()}
     evidence_manifest_sha = hashlib.sha256(
         json.dumps(stage_hashes, sort_keys=True).encode()
     ).hexdigest()

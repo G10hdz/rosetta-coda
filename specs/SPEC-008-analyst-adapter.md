@@ -9,15 +9,15 @@ Depends on: SPEC-007
 Obtain schema-valid, falsifiable hypotheses from an LLM over frozen
 deterministic evidence so that every model claim is auditable against exact
 artifact paths, extending the existing gate-evidence hypothesis stage to the
-full feature evidence bundle.
+fit-only feature evidence bundle.
 
 ## Scope
 
 Included:
 
-- `AnalystEvidence` artifact: frozen bundle joining the SPEC-004 gate result,
-  SPEC-007 partition contrasts, per-whale aggregates, and a fixed sample of
-  feature records, each with resolvable JSON paths.
+- `AnalystEvidence` artifact: the SPEC-004 pass state and statistics recomputed
+  from SPEC-012 fit whales. Full-cohort summaries and input hashes remain
+  outside the analyst document.
 - Generalize `interpretation.generate_hypothesis` to accept any frozen
   evidence artifact, not only `GateResult`.
 - Model-call record per call: model ID, provider params, request schema hash,
@@ -38,12 +38,12 @@ Excluded:
 
 ```json
 {
-  "schema_version": "0.1.0",
-  "gate": "<SPEC-004 GateResult>",
-  "partition_contrasts": "<SPEC-007 contrasts>",
+  "schema_version": "0.2.0",
+  "gate": {"state": "pass"},
+  "partition_contrasts": "<SPEC-007 contrasts recomputed on fit whales>",
   "whale_feature_means": "<per whale × vowel aggregates>",
-  "feature_records": "<deterministic sample: first N records by coda_id sort>",
-  "evidence_manifest": {"gate_sha256": "...", "features_sha256": "..."}
+  "feature_records_sample": "<first N fit records sorted by coda_id>",
+  "evidence_manifest": {"fit_features_sha256": "..."}
 }
 ```
 

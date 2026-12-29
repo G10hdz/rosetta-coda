@@ -76,7 +76,28 @@ function markMissing(secId) {
 }
 
 /* ── Boot: every section independent ─────────────────────────────── */
+async function loadAcousticSummary() {
+  const response = await fetch("/demo/acoustic-summary.json", { cache: "no-store" });
+  if (!response.ok) throw new Error("Acoustic artifact unavailable");
+  return response.json();
+}
+
+function renderSplit(summary) {
+  const rows = [summary.fit, summary.holdout];
+  if (!rows.every((row) => Number.isFinite(row?.a_minus_i_ms) &&
+      Number.isInteger(row.n) && row.n > 0 && row.whales?.length)) {
+    throw new Error("Invalid timing contrast");
+  }
+  $("acoustic-split").innerHTML = `<dl class="stats">${rows.map((row, i) =>
+    `<div><dt>${i ? "Reserved" : "Fit"} · ${esc(row.whales.join(", "))} · ${row.n} codas</dt>
+      <dd class="mono">${row.a_minus_i_ms > 0 ? "+" : ""}${row.a_minus_i_ms.toFixed(2)} ms</dd></div>`
+  ).join("")}</dl>`;
+}
+
 async function boot() {
+  loadAcousticSummary().then(renderSplit).catch(() => {
+    $("acoustic-split").textContent = "Timing comparison unavailable.";
+  });
   const [manifest, gate, features, hypos, calibration, reportMd] = await Promise.allSettled([
     fetchJSON("manifest"),
     fetchJSON("gate"),
@@ -506,7 +527,7 @@ function renderHypotheses(r) {
         .map((rh) => {
           const h = rh.hypothesis || {};
           const u = rh.uncertainty || {};
-          const uLabel = [u.kind, u.label].filter(Boolean).join(" · ") || h.uncertainty_kind || "unknown";
+          const uLabel = [u.kind, "historical · not independent"].filter(Boolean).join(" · ") || h.uncertainty_kind || "unknown";
           return `<li class="hypo-card">
             <div class="hypo-card__head">
               <span class="hypo-card__rank">#${esc(rh.rank ?? "?")}</span>
@@ -555,7 +576,8 @@ function renderCalibration(r) {
   const caveats = c.caveats || [];
 
   body("sec-calibration").innerHTML = `
-    <div class="stat-row">${badge(c.state, c.state == null ? null : `calibration · ${c.state}`)}</div>
+    <p class="footnote">Historical run. The analyst saw PINCHY before evaluation.
+    The fraction below cannot establish independent replication.</p>
     <dl class="stats">
       <div><dt>corpus_replication_rate</dt>
         <dd class="mono" data-src="${F}#/corpus_replication_rate">${rate == null ? "—" : fmt.fixed(rate, 3)}</dd></div>

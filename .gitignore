@@ -32,6 +32,10 @@ Thumbs.db
 # Project-specific
 artifacts/runs/
 artifacts/model/
+coda-results*.json
+coda-cross-validation*.json
+demo/acoustic-results.json
+demo/acoustic-cross-validation.json
 external/
 
 # Lock file (keep for reproducibility)

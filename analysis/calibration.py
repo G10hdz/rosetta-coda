@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from collections import defaultdict
 from typing import Any
 
+from analysis.split import SPLIT_SEED, split_whales
 from contracts.models import (
     CalibrationReport,
     ClaimCalibration,
@@ -15,7 +15,6 @@ from contracts.models import (
 from interpretation.hypotheses import _resolve_json_pointer
 
 CALIBRATION_VERSION = "calibration-v1"
-SPLIT_SEED = "calibration-v1"
 
 _FORBIDDEN_LANGUAGE = (
     r"p\s*<\s*0",
@@ -23,21 +22,6 @@ _FORBIDDEN_LANGUAGE = (
     r"\bprobability of (?:truth|being true)\b",
     r"\b\d+%\s+confiden\w+",
 )
-
-
-def split_whales(
-    whale_ids: list[str], seed: str = SPLIT_SEED
-) -> dict[str, list[str]]:
-    """Deterministic grouped split: sha256(whale_id + seed) as int mod 2.
-
-    Concatenation is `whale_id + seed` with no separator, matching SPEC-012.
-    """
-    groups: dict[str, list[str]] = {"fit": [], "holdout": []}
-    for whale in sorted(set(whale_ids)):
-        digest = hashlib.sha256(f"{whale}{seed}".encode()).digest()
-        assigned = int.from_bytes(digest, "big") % 2
-        groups["fit" if assigned == 0 else "holdout"].append(whale)
-    return groups
 
 
 def _whale_diffs_on(
@@ -103,6 +87,7 @@ def evaluate_claims(
         )
     if not holdout or not groups["fit"]:
         return CalibrationReport(
+            split_seed=seed,
             groups=groups,
             state="indeterminate",
             caveats=caveats
@@ -179,10 +164,11 @@ def evaluate_claims(
         else None
     )
     return CalibrationReport(
+        split_seed=seed,
         groups=groups,
         claims=claims,
         corpus_replication_rate=rate,
-        state="ok",
+        state="ok" if claims else "indeterminate",
         caveats=caveats,
     )
 

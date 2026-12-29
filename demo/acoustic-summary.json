@@ -1,0 +1,20 @@
+{
+  "run_id": "pipeline-53dd44fbfb00-e3fc6b402eea",
+  "fit_features_sha256": "f8daceca2112552d8b41e1edeccfb0ec2a9a342a012919f9fe65c58bcfbb53fb",
+  "fit": {
+    "whales": [
+      "ATWOOD",
+      "FORK",
+      "TBB"
+    ],
+    "n": 521,
+    "a_minus_i_ms": 38.99639488223039
+  },
+  "holdout": {
+    "whales": [
+      "PINCHY"
+    ],
+    "n": 106,
+    "a_minus_i_ms": 17.91649027629233
+  }
+}
