@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "feature/coda-studio": false,
+      "feature/fifth-click-results": false,
       "main": false
     }
   },
