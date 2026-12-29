@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "feature/coda-studio": false,
+      "main": false
+    }
+  },
   "framework": null,
   "cleanUrls": true,
   "trailingSlash": false,
