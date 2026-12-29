@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Rosetta Coda · Dos emisores</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#071924;--fg:#f1f7f8;--muted:#acc2cc;--rule:#31505e;--a:#7ae6d2;--b:#fabe85}
+body{margin:0;background:var(--paper);color:var(--fg);font:1rem/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:62rem;margin:auto;padding:clamp(16px,4vw,52px) clamp(16px,5vw,56px)}
+header,.options,.playback,aside,.head{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:16px;color:var(--muted);font-size:.94rem}
+header strong{display:flex;gap:10px;align-items:center;color:var(--fg);font-size:1.12rem}
+h1{margin:clamp(24px,5vh,54px) 0 10px;font-size:clamp(2rem,5.6vw,3.65rem);line-height:1.06;letter-spacing:-.046em;font-weight:590;text-wrap:balance}
+p{margin:.5rem 0;color:var(--muted);max-width:70ch}
+.options{margin:28px 0 16px;gap:22px}
+button,select,summary{cursor:pointer;font:inherit;min-height:44px}
+button,select{color:var(--fg);background:transparent;border:1px solid #507280;border-radius:8px;padding:10px 16px;font-weight:520}
+button:hover,select:hover{background:#173544}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--b);outline-offset:4px}
+.options button{padding:8px 0;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);background:transparent}
+.options button[aria-pressed="true"],.options button:hover{border-color:var(--a);color:var(--a)}
+.head{justify-content:space-between;font-size:.9375rem;color:var(--muted);margin-bottom:12px}
+.head b{font-weight:520}
+[data-who="A"]{color:var(--a)}[data-who="B"]{color:var(--b)}
+figure{margin:0;padding:20px 0 15px;border-block:1px solid var(--rule)}
+#score{margin:0 9px 0 35px;height:9.75rem;position:relative;isolation:isolate}
+.grid{position:absolute;inset-block:1rem 1.65rem;border-left:1px solid #294552;z-index:-2}
+.grid span{position:absolute;top:100%;left:0;transform:translateX(-50%);font-size:.875rem;color:var(--muted);padding-top:5px;white-space:nowrap}
+.track{height:50px;position:absolute;inset-inline:0;border-bottom:1px solid var(--rule)}
+.track[data-who="A"]{top:1rem}.track[data-who="B"]{top:4.9rem}
+.track b{position:absolute;left:-34px;top:10px}
+.coda{height:34px;position:absolute;top:10px;border-bottom:3px solid currentColor}
+.click{position:absolute;top:0;bottom:-3px;width:3px;transform:translateX(-50%);border-radius:2px;background:currentColor}
+.muted{opacity:.35}
+#zone{position:absolute;background:#dbe8ee22;inset-block:.45rem 1.68rem;z-index:-1;outline:1px solid #d4edf066}
+#cursor{position:absolute;top:0;bottom:1.6rem;width:2px;background:white;transform:translateX(-50%)}
+figcaption{margin-top:16px;padding-left:0;color:var(--fg);font-size:1.05rem}
+figcaption strong{font-size:1.45rem;letter-spacing:-.02em}
+.playback{margin-top:20px;gap:10px}
+#both{background:var(--a);color:#08291f;border-color:var(--a);display:flex;align-items:center;justify-content:center;gap:10px}
+#both:hover{background:#9bfbea}
+#speed{margin-left:auto}
+#status{min-height:1.6rem;margin:12px 0 0;font-size:.94rem}
+aside{align-items:baseline;gap:0;margin:18px 0 22px}
+h2{font-weight:560;font-size:1.16rem;margin:0}
+details{border-top:1px solid var(--rule)}
+summary{padding-block:15px;color:var(--a)}
+table{border-collapse:collapse;width:100%;font-size:.94rem;text-align:right}
+th,td{padding:10px 5px;border-bottom:1px solid var(--rule)}
+th{font-weight:500;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}td button{padding:8px 13px}
+code{overflow-wrap:anywhere;font-size:.91em;color:var(--fg)}
+small{display:block;color:var(--muted);font-size:.91rem;margin-top:12px}
+@media(max-width:580px){.playback{display:grid;grid-template-columns:1fr 1fr;gap:9px}.playback>*{width:100%;padding-inline:8px}.options{gap:18px;margin:18px 0 10px}header{gap:5px}header span{font-size:.88rem}.grid:nth-of-type(even) span{display:none}.click{width:2px}figure{padding-top:14px}.head{font-size:.9rem}td,th{padding-inline:2px}.head span:first-child{display:none}figcaption{font-size:1rem}figcaption strong{font-size:1.24rem}}
+@media(prefers-reduced-motion:reduce){#cursor{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><strong><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="#7ae6d2" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 11v10M10 5v22M18 8v16M26 13v6"/></svg>Rosetta Coda</strong><span>Cachalotes de Dominica</span></header>
+<h1>Escucha a dos cachalotes</h1>
+<p>Cada línea vertical de color es un clic. Cada grupo de cinco clics forma una coda. Escucha a los dos emisores juntos o sigue a uno solo.</p>
+<div class="options" role="group" aria-label="Elegir fragmento">
+<button id="first" aria-pressed="true">1. Con pausas</button>
+<button id="second" aria-pressed="false">2. Con solapamiento</button>
+</div>
+<figure>
+<div class="head"><span>Tiempo desde el primer clic</span><span><b data-who="A">Emisor A</b> &nbsp; / &nbsp; <b data-who="B">Emisor B</b></span><span id="length"></span></div>
+<div id="score" role="img" aria-describedby="caption"></div>
+<figcaption id="caption" aria-live="polite"></figcaption>
+</figure>
+<div class="playback">
+<button id="both"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="icon" d="M2 1l12 7-12 7Z"/></svg><span id="playlabel">Oír juntos</span></button>
+<button id="soloA" data-who="A">Solo A</button>
+<button id="soloB" data-who="B">Solo B</button>
+<select id="speed" aria-label="Velocidad de reproducción"><option value="1">1× normal</option><option value="0.5">½× lento</option></select>
+</div>
+<p id="status" role="status"></p>
+<aside><h2>¿Se están contestando?</h2>
+<p>Estos tiempos muestran cuándo empezó cada coda. También podrían coincidir por el ritmo propio de cada animal o porque ambos reaccionaron al mismo suceso. Para distinguirlo, necesitamos más grabaciones y observar qué hacían.</p></aside>
+<details><summary>Escuchar cada coda y comprobar los tiempos</summary>
+<table><thead><tr><th scope="col">Coda</th><th scope="col">Inicio (s)</th><th scope="col">Fin (s)</th><th scope="col">Fila</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="provenance"></p>
+<small>Fuente: Sharma y colaboradores, 2024. DOI 10.1038/s41467-024-47221-8. Archivo <code>sperm-whale-dialogues.csv</code>, versión <code>7228c8e</code>. Filas contadas desde el encabezado. Los tiempos parten de <code>TsTo</code> y suman los cuatro intervalos de cada coda.</small>
+<small>Elegimos dos fragmentos por su contraste. A y B corresponden a las etiquetas 1 y 2 de cada fragmento. No presuponemos que sean los mismos animales en ambos.</small>
+<small>SHA-256 del CSV<br><code><!--DIGEST--></code></small>
+</details>
+</main>
+<script type="module">
+/*PLAYER*/
+const scenes = /*SCENES*/;
+const player = new Player();
+const el = id => document.getElementById(id);
+const sec = value => (value / 1000).toFixed(3).replace(".", ",");
+const neutral = "Sonidos sintéticos con tiempos observados. El tono es el mismo para ambos.";
+let current, duration, playing = false;
+function stop(message=neutral) {
+  player.stop();
+  playing=false;
+  el("playlabel").textContent="Oír juntos";
+  el("icon").setAttribute("d","M2 1l12 7-12 7Z");
+  if(el("cursor")) el("cursor").hidden=true;
+  for(const row of document.querySelectorAll(".track")) row.classList.remove("muted");
+  el("status").textContent=message;
+}
+function listen(calls, label) {
+  stop();
+  playing=true;
+  const times=calls.flatMap(c=>c.times).sort((a,b)=>a-b);
+  const offset=times[0];
+  for(const row of document.querySelectorAll(".track")) {
+    row.classList.toggle("muted", !calls.some(call=>call.who===row.dataset.who));
+  }
+  el("playlabel").textContent="Detener";
+  el("icon").setAttribute("d","M2 2h12v12H2Z");
+  el("status").textContent=label+" · "+times.length+" clics sintéticos";
+  const cursor=el("cursor");
+  let error="";
+  player.play(times.map(t=>t-offset),Number(el("speed").value),{
+    draw(ms){
+      cursor.hidden=false;
+      cursor.style.left=(Math.min(offset+Math.max(0,ms),duration)/duration*100)+"%";
+    },
+    finish(){stop(error||neutral)},
+    unavailable(){error="Audio no disponible. Los tiempos se pueden leer en la tabla.";el("status").textContent=error}
+  });
+}
+function show(index) {
+  stop();
+  current=scenes[index];
+  const calls=current.calls;
+  duration=calls.at(-1).times.at(-1);
+  el("first").setAttribute("aria-pressed",String(index===0));
+  el("second").setAttribute("aria-pressed",String(index===1));
+  el("length").textContent=sec(duration)+" s";
+  const score=el("score");
+  score.replaceChildren();
+  const part=(parent,cls,ms,length)=>{
+    const node=document.createElement("div");
+    node.className=cls;
+    node.style.left=(100*ms/duration)+"%";
+    if(length!=null)node.style.width=(100*length/duration)+"%";
+    parent.append(node);
+    return node;
+  };
+  for(let ms=0;ms<=duration;ms+=1000){
+    const tick=part(score,"grid",ms);
+    const text=document.createElement("span");
+    text.textContent=(ms/1000)+" s";
+    tick.append(text);
+  }
+  const a=calls[current.pair],b=calls[current.pair+1];
+  const end=a.times.at(-1), start=b.times[0], delta=start-end;
+  part(score,"zone",Math.min(start,end),Math.abs(delta)).id="zone";
+  const tracks={};
+  for(const who of ["A","B"]){
+    const track=part(score,"track",0);
+    track.dataset.who=who;
+    const name=document.createElement("b");
+    name.textContent=who;
+    track.append(name);
+    tracks[who]=track;
+  }
+  el("rows").replaceChildren();
+  for(const [i,c] of calls.entries()){
+    const t=c.times;
+    const line=part(tracks[c.who],"coda",t[0],t[4]-t[0]);
+    for(const ms of t){
+      const mark=document.createElement("i");
+      mark.className="click";
+      mark.style.left=(100*(ms-t[0])/(t[4]-t[0]))+"%";
+      line.append(mark);
+    }
+    const row=el("rows").insertRow();
+    const btn=document.createElement("button");
+    btn.dataset.who=c.who;
+    btn.textContent=(i+1)+" · "+c.who;
+    btn.setAttribute("aria-label","Escuchar coda "+(i+1)+" del emisor "+c.who);
+    btn.onclick=()=>listen([c],"Coda "+(i+1)+" de "+c.who);
+    row.insertCell().append(btn);
+    for(const item of [sec(t[0]),sec(t[4]),c.line])row.insertCell().textContent=item;
+  }
+  const cursor=part(score,"cursor",0);
+  cursor.id="cursor";cursor.hidden=true;
+  const emphasis=document.createElement("strong");
+  emphasis.textContent=Math.round(Math.abs(delta))+" ms";
+  el("caption").replaceChildren(b.who+" empieza ",emphasis,(delta<0?" antes":" después")+" de que "+a.who+" termine. La franja marca ese intervalo.");
+  score.setAttribute("aria-label","Cuatro codas de cinco clics. En orden de inicio, A, B, A y B. Duración "+sec(duration)+" segundos.");
+  el("provenance").textContent="Registro "+current.rec+". El primer clic está a "+current.origin.replace(".",",")+" s del origen del archivo. Inicio y fin se redondean al milisegundo.";
+}
+el("first").onclick=()=>show(0);
+el("second").onclick=()=>show(1);
+el("both").onclick=()=>playing?stop():listen(current.calls,"A y B");
+for(const who of ["A","B"])el("solo"+who).onclick=()=>listen(current.calls.filter(c=>c.who===who),"Emisor "+who);
+el("speed").onchange=()=>stop();
+document.addEventListener("keydown",e=>{if(e.key==="Escape")stop()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+show(0);
+</script>
+</body>
+</html>

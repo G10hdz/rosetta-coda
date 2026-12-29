@@ -1,0 +1,257 @@
+/* The timing instrument and the historical study share the same palette. */
+body { background: #06131d; }
+[hidden] { display: none !important; }
+#decoder {
+  --rule: #304550;
+  --soft: #aec9d1;
+  --water: #0c2633;
+  --ice: #93e4cf;
+  --sand: #fad18c;
+  overflow-wrap: anywhere;
+  margin: 0 auto;
+  width: min(1180px, 90%);
+  font: 1rem/1.5 var(--body);
+  font-variant-numeric: tabular-nums;
+  color: #e7f4f5;
+}
+#decoder :is(h1, h2, p, ol, dl, dd) { margin: 0; }
+#decoder :is(button, select, a, summary, .dec-file) {
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#decoder :is(button, select) { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; }
+#decoder button:disabled { opacity: 0.55; cursor: default; }
+#decoder :is(button, select, a, summary):focus-visible, .dec-file:focus-within {
+  outline: 3px solid var(--sand);
+  outline-offset: 4px;
+}
+#decoder a { color: inherit; text-decoration: none; }
+#decoder ::selection { background: var(--ice); color: #06131d; }
+#decoder :is(a, .dec-link, summary):hover { color: var(--ice); text-decoration: underline; text-underline-offset: 0.3em; }
+.dec-header, .dec-brand, .dec-header nav, .dec-file, .dec-toolbar, .dec-pick,
+.dec-pick label, .dec-switch, .dec-controls, .dec-labels, .dec-origin, .dec-custom, #audition {
+  display: flex;
+  align-items: center;
+}
+.dec-header {
+  min-height: 78px;
+  gap: clamp(1.25rem, 3.6vw, 3.5rem);
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+.dec-brand { margin-right: auto; font: 600 1.27rem var(--display); letter-spacing: -0.035em; gap: 0.65rem; }
+.dec-brand svg { color: var(--ice); }
+.dec-header nav { gap: 1.8rem; color: var(--soft); }
+.dec-header nav a, .dec-file { display: flex; align-items: center; min-height: 44px; }
+.dec-file { position: relative; gap: 0.5rem; padding-inline: 0.9rem; border: 1px solid #48616e; border-radius: 6px; }
+.dec-file:hover { background: var(--water); }
+.dec-file input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.dec-intro { position: relative; isolation: isolate; padding: clamp(2rem, 4.6vh, 3.8rem) 0 2rem; }
+.dec-whale {
+  position: absolute; z-index: -1; pointer-events: none;
+  inset: 0 -2% 0 auto; width: 46%;
+  background: url("assets/whale-silhouette.png") center 50% / 131% auto no-repeat;
+  mask-image: radial-gradient(ellipse 65% 54% at center, black 46%, transparent 94%);
+}
+#decoder h1 {
+  margin: 0 0 0.8rem;
+  font: 500 clamp(2.5rem, 4.8vw, 4.4rem)/1.07 var(--display);
+  letter-spacing: -0.04em;
+}
+.dec-intro > p:last-child { color: #bdd1d9; font-size: clamp(1rem, 1.3vw, 1.15rem); max-width: min(54%, 54ch); }
+#decoder .dec-alert { color: #ffb699; padding: 0.65rem 0; font-size: 0.95rem; }
+.dec-toolbar { flex-wrap: wrap; gap: 0.6rem 1.3rem; border-block: 1px solid var(--rule); padding: 0.48rem 0; }
+.dec-pick { gap: 1.6rem; margin-right: auto; }
+.dec-pick label, .dec-switch { gap: 0.65rem; color: var(--soft); font-size: 0.9rem; }
+#decoder select {
+  font: 500 0.92rem var(--body); min-height: 44px; padding: 0.25rem 0.45rem;
+  color: var(--bone); border-radius: 4px; background-color: #102732;
+}
+#decoder select:hover { background-color: #193949; }
+#decoder .dec-link { min-height: 44px; color: var(--ice); font-size: 0.91rem; font-weight: 500; }
+#decoder .dec-switch button {
+  width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: 50%;
+  display: grid; place-items: center; color: var(--bone);
+}
+.dec-switch svg, #advance svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+#decoder .dec-switch button:hover { border-color: var(--ice); }
+#position { min-width: 9ch; text-align: center; font-size: 0.88rem; }
+.dec-desk { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(20rem, 1fr); border-bottom: 1px solid var(--rule); }
+.dec-desk > section { min-width: 0; padding-block: clamp(1.15rem, 2.8vh, 2rem); }
+.dec-listen { padding-right: clamp(1.4rem, 3.2vw, 3rem); }
+.dec-result {
+  display: flex; flex-direction: column; border-left: 1px solid var(--rule);
+  padding-left: clamp(1.4rem, 3.2vw, 3rem);
+}
+.dec-labels { justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; color: var(--soft); }
+.dec-labels h2 { color: var(--bone); font-size: 1rem; font-weight: 550; }
+.dec-labels span { font: 0.85rem var(--mono); }
+.dec-score {
+  background: repeating-linear-gradient(to right, #89b1bd13 0 1px, transparent 1px 5%) center / calc(100% - 54px) 100% no-repeat,
+              linear-gradient(to bottom, transparent, #102f3b85 48%, transparent);
+  margin: 0.7rem 0 1.35rem;
+  padding-top: 0.2rem;
+}
+#click-track { position: relative; margin-inline: 27px; height: clamp(132px, 17vh, 190px); }
+.dec-axis { position: absolute; top: 50%; left: -18px; right: -18px; border-top: 1px solid #557887; }
+#decoder .dec-onset {
+  display: flex; justify-content: center; align-items: center;
+  position: absolute; top: 0; bottom: 0; width: 44px; transform: translateX(-50%);
+  color: var(--ice); border-radius: 4px; z-index: 1;
+}
+.dec-onset span {
+  position: absolute; top: 1%; font: 0.9rem var(--mono); color: var(--soft);
+}
+.dec-onset svg { height: 68%; width: min(100%, 36px); overflow: visible; }
+#decoder .dec-onset:hover, #decoder .dec-onset.is-playing {
+  background-color: #99eddd1f; color: #ebfff9;
+}
+.dec-onset.is-playing span { color: var(--bone); font-weight: 700; }
+.dec-unknown {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: #0a202e; border: 1px dashed var(--sand); color: var(--sand); font-size: 1.35rem;
+}
+.dec-band, .dec-mark, #playhead { position: absolute; pointer-events: none; }
+.dec-band { top: 12%; bottom: 12%; background: #efbd6a21; border-inline: 1px dashed #efbd6a80; }
+.dec-mark { height: 34%; width: 2px; transform: translateX(-50%); background: currentColor; }
+.dec-mark::after { content: ""; background: currentColor; position: absolute; width: 12px; height: 12px; left: -5px; }
+.dec-predicted { bottom: 50%; color: var(--sand); }
+.dec-predicted::after { top: 0; transform: rotate(45deg); }
+.dec-observed { top: 50%; color: var(--ice); }
+.dec-observed::after { bottom: 0; border-radius: 50%; }
+.dec-mark.is-playing { width: 5px; }
+#playhead { top: 0; height: 100%; border-left: 1px solid #e4f6ff; }
+#gaps { display: flex; justify-content: space-around; gap: 0.4rem; padding: 0; list-style: none; }
+#gaps li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 0.55rem; }
+#gaps span { font-size: 0.83rem; color: var(--soft); white-space: nowrap; }
+#gaps strong { font: 500 0.94rem var(--mono); white-space: nowrap; }
+.dec-controls { flex-wrap: wrap; gap: 0.7rem; }
+#decoder .dec-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem;
+  min-height: 48px; padding: 0.7rem 1.15rem; border: 1px solid #567784;
+  border-radius: 6px; font-weight: 550; font-size: 0.98rem;
+}
+#decoder .dec-button:hover { border-color: var(--ice); background: #153645; }
+#decoder .dec-button:active { transform: translateY(1px); }
+#decoder .dec-primary { color: #0c2429; background: var(--ice); border-color: var(--ice); min-width: 155px; }
+#decoder .dec-primary:hover { background: #b5fbe7; }
+#decoder #speed { min-height: 48px; }
+#decoder #tap-fifth { margin-left: auto; touch-action: none; }
+#decoder #tap-own { min-width: 9rem; touch-action: none; }
+#decoder #tap-fifth.is-ready, #decoder #tap-own:active { border-color: var(--sand); color: var(--sand); background: #352e20; }
+#decoder kbd { font: 0.78rem var(--mono); color: var(--soft); padding: 0.1rem 0.35rem; border: 1px solid var(--rule); border-radius: 4px; }
+#decoder .dec-help, #decoder .dec-origin, #decoder .dec-notes p { color: var(--soft); font-size: 0.9rem; line-height: 1.55; }
+#decoder #play-status { margin-top: 0.8rem; min-height: 1.55em; }
+#verdict { flex: 1; padding: 1.1rem 0; color: #b9ced6; font-size: 0.98rem; }
+#decoder .dec-prompt, #decoder .dec-headline {
+  font: 500 clamp(1.7rem, 2.4vw, 2.15rem)/1.15 var(--display); letter-spacing: -0.035em;
+  color: var(--bone); margin-bottom: 0.9rem;
+}
+#decoder .dec-prompt { max-width: 15ch; margin-top: 0.4rem; }
+#verdict dl > div { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.22rem 0; }
+#verdict dd { font-family: var(--mono); color: var(--bone); }
+#verdict dt::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; background: var(--ice); border-radius: 50%; margin-right: 0.65rem; }
+#verdict .dec-net-key::before { border-radius: 0; background: var(--sand); transform: rotate(45deg); }
+#decoder .dec-uncertainty, #decoder .dec-you { font-size: 0.875rem; color: var(--soft); margin-top: 0.6rem; }
+#decoder .dec-uncertainty::first-letter { text-transform: uppercase; }
+#decoder .dec-you { color: var(--bone); }
+#decoder #advance { border-color: var(--ice); color: var(--ice); justify-content: space-between; }
+#audition { justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+#audition svg { width: 0.8em; height: 0.8em; fill: currentColor; margin-right: 0.45rem; }
+#decoder #hear-estimate { color: var(--sand); }
+.dec-origin { justify-content: space-between; align-items: baseline; gap: 0.8rem; padding: 0.9rem 0 1.5rem; }
+#run-source { font: 0.8rem/1.4 var(--mono); text-align: right; }
+.dec-notes { border-top: 1px solid var(--rule); }
+.dec-notes summary {
+  display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 0;
+  gap: 1rem; font-size: 1rem; font-weight: 500; list-style: none;
+}
+.dec-notes summary::-webkit-details-marker { display: none; }
+.dec-notes summary::after { content: ""; border: solid var(--ice); border-width: 0 1.5px 1.5px 0; width: 0.6rem; height: 0.6rem; margin: 0 0.5rem; transform: rotate(45deg); }
+.dec-notes[open] summary::after { transform: rotate(225deg); }
+.dec-custom { gap: 1.25rem; flex-wrap: wrap; }
+.dec-custom > div { margin-right: auto; }
+#decoder .dec-notes p { max-width: 85ch; padding: 0 0 0.65rem; }
+#decoder #own-result { color: var(--ice); min-height: 2.4rem; }
+#decoder #provenance { padding-bottom: 1rem; }
+.dec-evaluation { padding: 2.8rem 0 4rem; border-top: 1px solid var(--rule); }
+#decoder .dec-evaluation h2 { font: 500 clamp(1.85rem, 3vw, 2.8rem)/1.16 var(--display); letter-spacing: -0.04em; margin: 0.55rem 0 1.2rem; }
+#decoder .acoustic p { margin-bottom: 0.9rem; font-size: 1rem; }
+#decoder .acoustic :is(.ac-bar, table) { font-size: 0.91rem; }
+#decoder .acoustic :is(td, th) { padding-block: 0.64rem; }
+#decoder .acoustic .ac-cv { margin-top: 2.5rem; }
+#decoder .acoustic h3 { font-size: 1.35rem; }
+#decoder .acoustic .ac-chart h4 { font-size: 1rem; }
+
+@media (max-width: 1040px) {
+  #decoder { width: 93%; }
+  .dec-header nav { gap: 1rem; }
+  .dec-desk { grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr); }
+  #decoder kbd { display: none; }
+  #decoder .dec-button { padding-inline: 0.85rem; }
+  #decoder .dec-primary { min-width: 140px; }
+  .dec-onset svg { max-width: 26px; }
+}
+@media (max-width: 820px) {
+  #decoder { width: calc(100% - 2.6rem); }
+  .dec-header { flex-wrap: wrap; min-height: 66px; gap: 0.5rem 1rem; }
+  .dec-header nav .web-only:not([hreflang]) { display: none; }
+  .dec-desk { display: block; }
+  .dec-listen { padding-right: 0; }
+  .dec-result { padding-left: 0; border-left: none; border-top: 1px solid var(--rule); }
+  #decoder .dec-prompt { max-width: none; }
+  .dec-result .dec-button { width: 100%; }
+  .dec-origin { flex-direction: column; gap: 0.4rem; }
+  .dec-whale { width: 43%; }
+  .dec-intro > p:last-child { max-width: 60%; }
+  .dec-pick { gap: 0.85rem; }
+  .dec-toolbar { column-gap: 0.75rem; }
+}
+@media (max-width: 640px) {
+  #decoder { width: calc(100% - 2rem); }
+  .dec-header { min-height: 62px; }
+  .dec-header nav { order:3; width:100%; justify-content:space-between; font-size:.9rem; }
+  .dec-header nav:not(:has([hreflang])) { display:none; }
+  .dec-brand { font-size: 1.08rem; gap: 0.42rem; }
+  .dec-brand svg { width: 28px; }
+  .dec-file { padding-inline: 0.55rem; font-size: 0.875rem; }
+  .dec-intro { padding: 1.5rem 0 1.15rem; }
+  .dec-whale { width: 33%; top: 0.6rem; height: 3.9rem; background-size: 130% auto; }
+  #decoder h1 { font-size: clamp(1.45rem, 7.3vw, 2.9rem); margin: 0 0 0.75rem; max-width: 69%; }
+  .dec-intro > p:last-child { max-width: 100%; line-height: 1.45; }
+  .dec-pick { width: 100%; justify-content: space-between; }
+  .dec-pick label { gap: 0.3rem; }
+  .dec-toolbar { gap: 0.25rem; justify-content: space-between; }
+  #decoder .dec-switch button { width: 44px; height: 44px; }
+  .dec-switch { gap: 0.4rem; }
+  .dec-desk > section { padding-block: 1rem; }
+  .dec-score { margin: 0.5rem 0 0.85rem; }
+  #click-track { height: 112px; }
+  .dec-onset svg { max-width: 22px; }
+  .dec-unknown { width: 36px; height: 36px; }
+  #gaps li { flex-direction: column; align-items: center; }
+  #gaps strong { font-size: 0.88rem; }
+  .dec-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.45rem; }
+  #decoder .dec-controls .dec-button { min-width: 0; font-size: 0.9rem; line-height: 1.15; padding: 0.45rem 0.3rem; gap: 0.25rem; }
+  #decoder .dec-controls #speed { padding-inline: 0.15rem; font-size: 0.87rem; }
+  #decoder #tap-fifth { margin-left: 0; }
+  #decoder #play-status { margin-top: 0.55rem; }
+  .dec-result .dec-labels { order: -2; margin-bottom: 0.8rem; }
+  #decoder #advance { order: -1; }
+  #verdict { padding: 0.65rem 0 0.9rem; }
+  #decoder .dec-prompt, #decoder .dec-headline { font-size: 1.52rem; margin: 0.1rem 0 0.5rem; }
+  .dec-custom { gap: 0.6rem 1rem; }
+  #decoder #own-result { margin-top: 0.5rem; }
+  #decoder .acoustic :is(.ac-bar, table) { font-size: 0.875rem; }
+  #decoder .acoustic .ac-bar { grid-template-columns: 6.8em 1fr 5.6em; }
+  #decoder .acoustic table { table-layout: fixed; }
+  #decoder .acoustic td, #decoder .acoustic th { word-break: normal; }
+}
+@media (max-width: 360px) {
+  #decoder .dec-file svg, #decoder .dec-controls svg { display: none; }
+  .dec-header { gap: 0.35rem; }
+  #decoder .dec-controls #speed { max-width: 5.25rem; }
+  #decoder .acoustic :is(.ac-bar, table) { font-size: 0.8rem; }
+}

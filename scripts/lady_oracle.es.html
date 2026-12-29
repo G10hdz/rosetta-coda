@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>@@SUBJECT@@ · Rosetta Coda</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#071b25; --ink:#f6f4ea; --faded:#b4c9cf; --sea:#8fe1d1;
+  --rule:#385460; --serif:Georgia, "Iowan Old Style", serif;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:1.0625rem/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif }
+main { max-width:76rem; margin:auto; padding:0 clamp(18px,5vw,64px) 50px }
+header, .wordmark, .controls, .track-label, .dates { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header { justify-content:space-between; border-bottom:1px solid var(--rule); padding:23px 0; color:var(--faded); font-size:.94rem }
+.wordmark { font-size:1.15rem; font-weight:600; letter-spacing:-.025em; color:var(--ink) }
+p,figure,h1,h2,h3 { margin:0 }
+p + p { margin-top:1em }
+a,summary { color:var(--sea); text-underline-offset:.2em }
+a:hover { text-decoration-thickness:2px }
+button,select,summary { cursor:pointer; font:inherit; min-height:44px }
+button,select { font-size:.96rem; font-weight:550; color:var(--ink); padding:10px 13px; border-radius:6px; background:var(--bg); border:1px solid #62808b }
+button:hover,select:hover { background:#143341 }
+:focus-visible { outline:3px solid #ffca8f; outline-offset:5px }
+::selection { background:#c9f7ed; color:var(--bg) }
+.intro { display:grid; grid-template-columns:1fr 1.03fr; gap:clamp(25px,5vw,75px); align-items:center; padding:clamp(30px,6vh,70px) 0 }
+h1,h2 { font-family:var(--serif); font-weight:400; text-wrap:balance }
+h1 { font-size:clamp(3.4rem,6.85vw,5.85rem); letter-spacing:-.048em; line-height:1.02; margin-bottom:20px }
+.lead { font:1.35rem/1.48 var(--serif); max-width:38ch }
+figure img { display:block; width:100%; height:auto }
+figcaption,small,.quiet,footer { display:block; font-size:.93rem; line-height:1.52; color:var(--faded) }
+figcaption { margin-top:11px }
+figcaption a { white-space:nowrap }
+.player { margin-top:29px; border-block:1px solid var(--rule); padding:17px 0 18px; font-variant-numeric:tabular-nums }
+.track-label,.dates { justify-content:space-between; font-size:.93rem; color:var(--faded) }
+.track-label b { font-weight:550; color:var(--sea) }
+#track { position:relative; height:83px; margin:9px 19px 9px 6px }
+#track::before { content:""; background:var(--rule); height:1px; position:absolute; inset:53px 0 auto }
+.pulse { position:absolute; top:8px; height:46px; width:4px; margin-left:-2px; border-radius:2px; background:var(--sea) }
+.pulse span { position:absolute; top:47px; transform:translateX(-50%); white-space:nowrap; color:var(--faded); font-size:.9rem }
+.pulse:first-child span { transform:translateX(-4px) }
+.pulse.active { background:#ffca8f; outline:2px solid #ffca8f }
+.controls { gap:9px; margin:12px 0 }
+#play { background:var(--sea); color:#082e28; border-color:var(--sea); font-weight:650; display:flex; align-items:center; justify-content:center; gap:8px }
+#play:hover { background:#b6f4e9 }
+#next { margin-left:auto; display:flex; align-items:center; justify-content:center; gap:8px }
+#status { margin:0; min-height:1.6em }
+.chapter { display:grid; grid-template-columns:minmax(135px,1fr) minmax(0,2.45fr); gap:32px; padding:clamp(36px,6vw,73px) 0; border-top:1px solid var(--rule) }
+.date { color:var(--sea); font-weight:530; font-size:1rem; padding-top:6px }
+h2 { font-size:clamp(2rem,3.6vw,3.35rem); line-height:1.12; letter-spacing:-.03em; margin-bottom:22px }
+.story { max-width:41rem }
+.story p { max-width:61ch }
+.log { display:grid; grid-template-columns:4.4rem auto; gap:18px; margin:22px 0 16px; padding:18px 0; border-block:1px solid var(--rule) }
+.log time { font-variant-numeric:tabular-nums; color:var(--sea) }
+.log p { margin:0 }
+.story figure { margin:26px 0 }
+.ensemble { border-top:1px solid var(--rule); margin-top:28px; padding-top:25px }
+.ensemble h3 { font:1.75rem/1.2 var(--serif); margin-bottom:12px }
+.ensemble .controls { display:flex; margin:18px 0 }
+#together { background:var(--sea); color:var(--bg); font-weight:650 }
+#together:hover { background:#b6f4e9 }
+.bars { position:relative; margin-top:10px; font-variant-numeric:tabular-nums }
+.lane { display:grid; grid-template-columns:2rem minmax(0,1fr); align-items:center; width:100%; padding:10px 5px 10px 0; border:0; border-bottom:1px solid var(--rule); border-radius:0; color:var(--faded); min-height:46px; text-align:left }
+.lane[aria-pressed=true] { color:#ffca8f; background:#143341 }
+.staff { position:relative; display:block; height:1px; background:var(--rule) }
+.staff i { position:absolute; top:-10px; height:21px; width:3px; transform:translateX(-50%); border-radius:2px; background:var(--sea) }
+.staff i.lit { background:#ffca8f; outline:2px solid #ffca8f }
+.scale { display:flex; justify-content:space-between; margin:8px 0 12px 2rem; font-size:.9rem; color:var(--faded) }
+.guide { position:absolute; inset:0 5px 0 2rem; pointer-events:none }
+#cursor { position:absolute; top:0; bottom:0; width:2px; background:#ffca8f }
+#groupStatus { min-height:3.1em; margin-top:8px }
+.reflect { padding:45px 0 40px; border-top:1px solid var(--rule); display:grid; justify-items:center; text-align:center }
+.reflect p { color:var(--faded); max-width:53ch }
+.reflect h2 { max-width:28ch; margin:16px 0; font-size:clamp(1.75rem,3.2vw,2.65rem) }
+details { border-top:1px solid var(--rule); color:var(--faded); font-size:1rem }
+summary { padding:17px 0 }
+details ol { margin:0 0 25px; padding-left:1.25em; max-width:74ch }
+li { margin-bottom:12px; overflow-wrap:anywhere }
+footer { padding:20px 0 0; border-top:1px solid var(--rule); max-width:100% }
+@media(max-width:930px) {
+  .controls { display:grid; grid-template-columns:1fr 1fr }
+  .controls #next { margin-left:0; grid-column:1/-1 }
+  .controls select,.controls button { padding-inline:9px }
+}
+@media(max-width:780px) {
+  main { max-width:40rem }
+  header { padding:15px 0; gap:6px }
+  .intro,.chapter { grid-template-columns:minmax(0,1fr); gap:24px }
+  .chapter { gap:12px }
+  .date { padding:0 }
+  .lead { font-size:1.24rem }
+  .player { margin-top:21px }
+  h1 { font-size:clamp(3.15rem,11vw,4.4rem); margin-bottom:14px }
+  .intro { padding-top:27px }
+  .log { gap:14px; grid-template-columns:3.5rem auto }
+  .controls { display:flex }
+  .controls #next { margin-left:auto }
+}
+@media(max-width:510px) {
+  .controls { display:grid; grid-template-columns:1fr 1fr }
+  .controls #next { margin-left:0 }
+  body { font-size:1rem }
+  .track-label { gap:4px 12px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .pulse.active,.staff i.lit { background:var(--sea); outline:0 }
+  #cursor { display:none }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="wordmark"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="#8fe1d1" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 11v10M10 5v22M18 8v16M26 13v6"/></svg>Rosetta Coda</div>
+  <span>Cuaderno de campo · Dominica</span>
+</header>
+<article>
+  <div class="intro">
+    <div>
+      <h1>@@SUBJECT@@</h1>
+      @@PROSE@@<p class="lead">Cuando se registraron estos clics frente a Dominica, esta hembra de cachalote aún no era abuela. En 2017, su hija Rounder dio a luz a Accra.</p>@@NOTES@@<p class="lead">Hembra de cachalote registrada frente a Dominica. Madre de Rounder y abuela de Accra, su primera nieta. Rounder dio a luz a Accra en 2017.</p>@@END@@
+      <div class="player" aria-label="Siete codas del 24 de abril de 2016" role="group">
+        <div class="track-label"><time datetime="2016-04-24">24 de abril de 2016</time><b id="count" aria-live="polite"></b></div>
+        <div id="track" role="img"></div>
+        <div class="controls">
+          <button id="play"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path id="symbol" d="M2 1l12 7-12 7Z"/></svg><span id="playText">Escuchar</span></button>
+          <select id="speed" aria-label="Velocidad de reproducción"><option value="1">1× normal</option><option value="0.25">¼× lento</option></select>
+          <button id="next">Otra coda <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+        </div>
+        <p class="quiet" role="status" id="status"></p>
+        <noscript>Activa JavaScript para escuchar las codas. Puedes leer el resto de la historia sin él.</noscript>
+      </div>
+    </div>
+    <figure>
+      <img src="data:image/jpeg;base64,@@FIG1@@" alt="Desde el aire se distinguen varios cachalotes muy juntos en el agua azul." width="776" height="790">
+      <figcaption>La unidad A antes del parto de Rounder, en julio de 2023. La foto muestra al grupo. No identifica a cada integrante. <a href="#credito">Figura 1</a>.</figcaption>
+    </figure>
+  </div>
+  <section class="chapter" aria-labelledby="rest">
+    <div class="date"><time datetime="2022-12-09">9 de diciembre de 2022</time></div>
+    <div class="story">
+      @@PROSE@@<h2 id="rest">Una siesta en vertical</h2>
+      <p>Seis años después, alguien volvió a observar a la familia frente a la isla de Dominica. De esa mañana quedan dos apuntes en una bitácora.</p>@@NOTES@@<h2 id="rest">Registro de descanso</h2>
+      <p>Dos observaciones de la familia frente a la isla de Dominica, anotadas en una bitácora seis años después del registro acústico.</p>@@END@@
+      <div class="log">
+        <time datetime="2022-12-09T10:51">10:51</time><p>@@SUBJECT@@, Atwood y Aurora se colocan en posición vertical para dormir juntas.</p>
+        <time datetime="2022-12-09T11:54">11:54</time><p>Los observadores anotan que unos buzos en apnea interrumpen el descanso. Los cachalotes suben a la superficie y se alejan.</p>
+      </div>
+      <p class="quiet">La bitácora recoge dos momentos. Desconocemos cuánto durmieron y qué sintieron al marcharse.</p>
+    </div>
+  </section>
+  <section class="chapter" aria-labelledby="birth">
+    <div class="date"><time datetime="2023-07-08">8 de julio de 2023</time></div>
+    <div class="story">
+      @@PROSE@@<h2 id="birth">Al lado de su madre</h2>
+      <p>A las 11:12, lo primero que se vio de la nueva cría de Rounder fueron las puntas de la cola. Ese día, el equipo reconoció a tres generaciones de la familia. Allí estaban @@SUBJECT@@, sus hijas Rounder y Aurora, y su nieta Accra.</p>
+      <p>Con la cría todavía a medio salir, Rounder se giró. En la misma toma, su madre también se dio vuelta.</p>
+      <p>El parto terminó a las 11:45:45. Pasaron 75 segundos hasta que el equipo vio respirar a la cría por primera vez, justo al lado de la cabeza de su madre.</p>@@NOTES@@<h2 id="birth">Registro del parto</h2>
+      <p>Durante el día se identificaron tres generaciones de la familia. Se registró a @@SUBJECT@@, a sus hijas Rounder y Aurora, y a su nieta Accra.</p>
+      <p>A las 11:12 se observaron las puntas de la cola de la nueva cría de Rounder. Se registraron los giros de Rounder y su madre en la misma toma, con la cría a medio salir.</p>
+      <p>Fin del parto a las 11:45:45. Primera respiración observada 75 segundos después, junto a la cabeza de la madre.</p>@@END@@
+      <figure>
+        <img src="data:image/jpeg;base64,@@FIG5@@" alt="Dos vistas del grupo levantando a la cría en la superficie. La flecha izquierda indica la cola aún doblada y la derecha señala el cordón umbilical." width="669" height="355" loading="lazy">
+        <figcaption>Desde el barco y desde el aire. En los primeros minutos, varios miembros de la unidad sostuvieron a la cría. <a href="#credito">Figura 5</a>.</figcaption>
+      </figure>
+      <p>En los videos se ve a miembros de dos líneas maternas turnarse para levantarla. Todavía no sabemos qué se comunicaron.</p>
+      <div class="ensemble" role="group" aria-labelledby="sound">
+        <h3 id="sound">Ocho codas de ese día</h3>
+        <p>En una grabación de la jornada del parto, unas codas empiezan antes de que terminen otras. Aquí reconstruimos sus tiempos con pulsos sintéticos. Desconocemos quién emitió cada coda y en qué momento del día se grabó este fragmento.</p>
+        <div id="groupPlayer" hidden>
+          <div class="controls">
+            <button id="together">Escuchar juntas</button>
+            <select id="pace" aria-label="Velocidad del conjunto"><option value="1">1× normal</option><option value="0.5">½× lento</option></select>
+          </div>
+          <p class="quiet">Cada fila es una coda. Tócala para escucharla sola.</p>
+          <div class="bars">
+            <div id="lanes"></div>
+            <div class="guide" aria-hidden="true"><span id="cursor" hidden></span></div>
+          </div>
+          <div class="scale" aria-hidden="true"><span>0 s</span><span>5,4 s</span></div>
+          <p id="groupStatus" class="quiet" role="status"></p>
+        </div>
+        <noscript>Entre el último clic anotado en la cuarta coda y el primero de la quinta hay 1,76 segundos.</noscript>
+      </div>
+    </div>
+  </section>
+  <section class="chapter" aria-labelledby="year">
+    <div class="date"><time datetime="2024-07-25">25 de julio de 2024</time></div>
+    <div class="story">
+      @@PROSE@@<h2 id="year">Un año después</h2>
+      <p>El equipo pasó más de un año sin volver a ver a la familia. Cuando por fin la encontró, ahí estaba la cría de un año, junto a su hermana mayor, Accra, y su tía Aurora.</p>@@NOTES@@<h2 id="year">Avistamiento de la cría</h2>
+      <p>Primer registro de la familia por el equipo en más de un año. Se observó a la cría de un año junto a su hermana mayor, Accra, y su tía Aurora.</p>@@END@@
+    </div>
+  </section>
+  <section class="reflect" aria-labelledby="decision">
+    <p>Imagina que estás filmando la escena de la siesta. Aún te falta una toma para terminar tu documental. El grupo se aleja.</p>
+    <h2 id="decision">¿Qué harías con la cámara y la embarcación? ¿Por qué?</h2>
+    <small>Es una pregunta para pensar. Esta página no recoge respuestas.</small>
+  </section>
+</article>
+<details id="evidence">
+  <summary>Cómo reconstruimos esta historia</summary>
+  <ol>
+    <li>Lady Oracle y el número 5712 son dos formas de identificar a la misma hembra en los registros de investigación. El <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13022504/#Fig2" target="_blank" rel="noopener noreferrer">estudio del parentesco</a> identifica a Rounder como su hija y a Accra como su nieta, nacida en 2017.</li>
+    <li>Las siete codas proceden de las filas 8241 a 8247 del <a href="https://github.com/pratyushasharma/sw-combinatoriality/blob/7228c8eed2cc27ddd23b74c51aeccec9d762389e/data/DominicaCodas.csv#L8241-L8247" target="_blank" rel="noopener noreferrer">archivo de Dominica</a>. Cada una tiene tres clics. Conservamos sus intervalos y redondeamos las cifras en pantalla. Desconocemos la pausa entre codas. Son pulsos sintéticos de datos de 2016, años antes de la siesta y del parto.</li>
+    <li>Las horas de la siesta proceden de una <a href="https://spermwhalesdominica.com/whales/lady-oracle/" target="_blank" rel="noopener noreferrer">bitácora de observación ciudadana</a>. El relato de una perturbación es una observación de campo. Por sí solo no establece qué provocó la salida del grupo.</li>
+    <li>El <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13022504/" target="_blank" rel="noopener noreferrer">seguimiento del nacimiento y el reencuentro</a> y el <a href="https://pubmed.ncbi.nlm.nih.gov/41886580/" target="_blank" rel="noopener noreferrer">análisis de los relevos</a> estudian el mismo parto. La escena de la cámara es hipotética. El relato está escrito por humanos.</li>
+    <li>Los giros figuran en la <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13022504.1/41598_2025_27438_MOESM9_ESM.docx" target="_blank" rel="noopener noreferrer">leyenda del video S5 (DOCX)</a>. Los 35 clics de 2023 provienen de las filas 3 a 10 de las <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13022504.1/41598_2025_27438_MOESM1_ESM.xlsx" target="_blank" rel="noopener noreferrer">anotaciones automáticas (XLSX)</a> de Aluma y colaboradores. Interpretamos TfS como el inicio en segundos dentro de CETI23-277 e ICI como los intervalos entre clics. El cero corresponde al primer clic del fragmento. No podemos sincronizarlo con el giro de las dos hembras.</li>
+  </ol>
+</details>
+<footer id="credito">Figuras 1 y 5 de <a href="https://doi.org/10.1038/s41598-025-27438-3" target="_blank" rel="noopener noreferrer">Aluma y colaboradores, <cite>Scientific Reports</cite> 16, 9206 (2026)</a>. © Los autores, 2025. Imágenes íntegras, sin modificaciones. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY-NC-ND 4.0</a>. Edición local de uso no comercial.</footer>
+</main>
+<script type="module">
+/*PLAYER*/
+const codas = /*CODAS*/;
+const group = /*GROUP*/;
+const player = new Player();
+const el = id => document.getElementById(id);
+let index = 0;
+let playing = null;
+const notes = "Pulsos sintéticos con el ritmo de tres clics registrado ese día.";
+const gap = ((group[4][0] - group[3].at(-1)) / 1000).toFixed(2).replace(".", ",");
+const observation = "Entre el último clic anotado en la cuarta coda y el primero de la quinta hay " + gap + " segundos.";
+function stop(unavailable = false) {
+  player.stop();
+  const status = playing === el("play") ? el("status") : el("groupStatus");
+  playing = null;
+  el("playText").textContent = "Escuchar";
+  el("symbol").setAttribute("d", "M2 1l12 7-12 7Z");
+  for (const pulse of el("track").children) pulse.classList.remove("active");
+  el("status").textContent = notes;
+  el("together").textContent = "Escuchar juntas";
+  el("cursor").hidden = true;
+  el("lanes").querySelectorAll(".lit").forEach(mark => mark.classList.remove("lit"));
+  el("lanes").querySelectorAll("button").forEach(row => row.setAttribute("aria-pressed", "false"));
+  el("groupStatus").textContent = observation;
+  if (unavailable) status.textContent = "El audio no está disponible. Los tiempos siguen visibles.";
+}
+function begin(button, times, speed, draw) {
+  playing = button;
+  let failed = false;
+  player.play(times, speed, {
+    draw,
+    unavailable() {
+      failed = true;
+      const status = button === el("play") ? "status" : "groupStatus";
+      el(status).textContent = "El audio no está disponible. Los tiempos siguen visibles.";
+    },
+    finish() { stop(failed); }
+  });
+}
+function drawCoda() {
+  stop();
+  const coda = codas[index];
+  el("count").textContent = "Coda " + (index + 1) + " de " + codas.length;
+  const track = el("track");
+  track.replaceChildren();
+  track.setAttribute("aria-label", "Tres clics en " + coda.ms.map(Math.round).join(", ") + " milisegundos.");
+  for (const ms of coda.ms) {
+    const mark = document.createElement("div");
+    mark.className = "pulse";
+    mark.style.left = (ms / 350 * 100) + "%";
+    const time = document.createElement("span");
+    time.textContent = Math.round(ms) + " ms";
+    mark.append(time);
+    track.append(mark);
+  }
+}
+el("play").onclick = () => {
+  if (playing === el("play")) return stop();
+  stop();
+  const coda = codas[index];
+  el("symbol").setAttribute("d", "M2 2h12v12H2Z");
+  el("playText").textContent = "Detener";
+  begin(el("play"), coda.ms, Number(el("speed").value), t => {
+    [...el("track").children].forEach((item, i) => {
+      item.classList.toggle("active", t >= coda.ms[i] && t < coda.ms[i] + 80);
+    });
+  });
+};
+el("next").onclick = () => {
+  index = (index + 1) % codas.length;
+  drawCoda();
+};
+el("speed").onchange = () => stop();
+const together = group.flat().sort((a, b) => a - b);
+const position = ms => (ms / together.at(-1) * 100) + "%";
+const marks = [];
+function playGroup(button, solo) {
+  if (playing === button) return stop();
+  stop();
+  const all = solo === undefined;
+  const times = all ? together : group[solo];
+  const start = times[0];
+  if (all) button.textContent = "Detener";
+  else button.setAttribute("aria-pressed", "true");
+  el("groupStatus").textContent = all ? "Ocho codas juntas, 35 clics." : "Coda " + (solo + 1) + " sola, " + times.length + " clics.";
+  begin(button, times.map(t => t - start), Number(el("pace").value), elapsed => {
+    const t = start + elapsed;
+    el("cursor").hidden = elapsed < 0 || t > times.at(-1);
+    el("cursor").style.left = position(Math.max(0, Math.min(t, together.at(-1))));
+    for (const mark of marks) {
+      mark.node.classList.toggle("lit", (all || mark.row === solo) && t >= mark.ms && t < mark.ms + 70);
+    }
+  });
+}
+group.forEach((times, row) => {
+  const button = document.createElement("button");
+  button.className = "lane";
+  button.textContent = row + 1;
+  button.setAttribute("aria-label", "Coda " + (row + 1) + " sola. Clics en " + times.map(Math.round).join(", ") + " milisegundos desde el inicio del grupo.");
+  button.onclick = () => playGroup(button, row);
+  const staff = document.createElement("span");
+  staff.className = "staff";
+  for (const ms of times) {
+    const node = document.createElement("i");
+    node.style.left = position(ms);
+    staff.append(node);
+    marks.push({node, row, ms});
+  }
+  button.append(staff);
+  el("lanes").append(button);
+});
+el("together").onclick = () => playGroup(el("together"));
+el("pace").onchange = () => stop();
+el("groupPlayer").hidden = false;
+document.addEventListener("keydown", e => { if (e.key === "Escape") stop(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+drawCoda();
+</script>
+</body>
+</html>

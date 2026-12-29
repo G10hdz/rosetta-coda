@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath stroke='%2399e4d5' stroke-width='3' stroke-linecap='round' d='M3 15v6M9 9v18M15 4v28M21 11v14M27 7v22M33 15v6'/%3E%3C/svg%3E">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Rosetta Coda · Siete ritmos de Lady Oracle</title>
+  <meta name="description" content="Conoce a Lady Oracle, una cachalote de Dominica. Escucha, compara y toca siete ritmos registrados en 2016.">
+  <link rel="stylesheet" href="/marea/studio.css">
+</head>
+<body data-mode="marea">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol viewBox="0 0 24 24" id="right"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+  <symbol viewBox="0 0 24 24" id="prev"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol viewBox="0 0 24 24" id="next"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol viewBox="0 0 24 24" id="play"><path fill="currentColor" stroke="none" d="M5 3v18l16-9Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="stop"><rect x="5" y="5" width="14" height="14" fill="currentColor" stroke="none"/></symbol>
+  <symbol viewBox="0 0 24 24" id="pause"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+  <symbol viewBox="0 0 24 24" id="water"><path d="M2 8q2.5-3 5 0t5 0 5 0 5 0M2 13q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0"/></symbol>
+  <symbol viewBox="0 0 24 24" id="note"><path d="M9 18V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></symbol>
+  <symbol viewBox="0 0 24 24" id="score"><path d="M3 5h18M3 12h18M3 19h18M6 3v4m9-4v4m4-4v4M6 10v4m6-4v4m6-4v4M6 17v4m8-4v4m7-4v4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="harp"><path d="M4 3v18M12 3v18M20 3v18"/><circle cx="4" cy="13" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="20" cy="16" r="2"/></symbol>
+</svg>
+<header class="top wrap">
+  <div class="brand">
+    <svg viewBox="0 0 40 32" aria-hidden="true"><path d="M2 13v6M9 7v18M16 2v28M23 9v14M30 5v22M37 13v6"/></svg>
+    Rosetta Coda
+  </div>
+  <nav class="modes" aria-label="Explorar las codas">
+    <button data-mode="marea" aria-pressed="true" aria-label="Historia en Marea"><svg aria-hidden="true"><use href="#water"/></svg>Historia</button>
+    <button data-mode="tinta" aria-pressed="false" aria-label="Comparar en Tinta"><svg aria-hidden="true"><use href="#score"/></svg>Comparar</button>
+    <button data-mode="cuerdas" aria-pressed="false" aria-label="Tocar en Cuerdas"><svg aria-hidden="true"><use href="#harp"/></svg>Tocar</button>
+  </nav>
+  <button class="compare" id="about" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+    Guía
+  </button>
+</header>
+<main class="wrap">
+  <noscript>Activa JavaScript para escuchar y comparar los ritmos.</noscript>
+  <article id="marea" aria-labelledby="mareaTitle">
+    <div class="water" aria-hidden="true"><canvas id="sea"></canvas></div>
+    <button class="sea-art" id="portraitPlay" aria-label="Escuchar la coda de Lady Oracle" aria-describedby="plateNote soundNote">
+      <img width="1536" height="1024" src="/marea/cachalotes.png" alt="Ilustración de dos cachalotes en descenso, un adulto y una cría.">
+      <span class="plate-note" id="plateNote">Ilustración de la especie</span>
+    </button>
+    <div class="portrait">
+      <p class="dateline">Isla de Dominica <span>24 abr 2016</span></p>
+      <h1 id="mareaTitle">Lady <br>Oracle</h1>
+      <p class="prose">Cuando se registraron estos clics, esta cachalote aún no era abuela. Un año después nació Accra.</p>
+      <div class="ambience" role="group" aria-label="Ambiente del relato">
+        <button id="music" aria-pressed="false"><svg aria-hidden="true"><use href="#note"/></svg>Música</button>
+        <button id="surf" aria-pressed="false"><svg aria-hidden="true"><use href="#water"/></svg>Mar</button>
+        <button id="motion"><svg aria-hidden="true"><use href="#pause"/></svg><span>Pausar olas</span></button>
+      </div>
+      <audio id="soundtrack" preload="none" src="/marea/luz-de-fondo.mp3"></audio>
+    </div>
+  </article>
+  <article id="tinta" aria-labelledby="tintaTitle" hidden>
+    <div class="print-intro">
+      <p class="dateline">Isla de Dominica <span>24 abr 2016</span></p>
+      <h1 id="tintaTitle">Siete <br>codas<span>.</span></h1>
+      <p class="prose">Cada fila tiene tres clics. Fija una y toca otra para comparar las pausas.</p>
+      <button id="pin" aria-pressed="false">Fijar coda 1</button>
+      <p id="difference" role="status"></p>
+    </div>
+    <div class="sheet">
+      <div class="sheet-head"><span>Lady Oracle</span><span>Duración</span></div>
+      <div id="imprints" role="group" aria-label="Partitura de las siete codas"></div>
+      <div class="ruler" aria-hidden="true"><span>0</span><span>100</span><span>200</span><span>300 ms</span></div>
+    </div>
+  </article>
+  <article id="cuerdas" aria-labelledby="cuerdasTitle" hidden>
+    <div class="instrument-title">
+      <h1 id="cuerdasTitle">Toca el ritmo</h1>
+      <p>Toca una cuerda o desliza el dedo de lado para cambiar de coda. Lee los tres clics de arriba abajo.</p>
+    </div>
+    <div class="harp">
+      <div class="axis" aria-hidden="true"><span>0 ms</span><span>100</span><span>200</span><span>300</span></div>
+      <div id="strings" role="group" aria-label="Siete cuerdas para escuchar siete codas"></div>
+    </div>
+    <div class="credits"><span>Lady Oracle · Dominica, 2016</span><span class="keys">Usa las teclas del 1 al 7</span></div>
+  </article>
+  <section class="transport" aria-label="Reproductor de ritmos">
+    <button type="button" id="listen" aria-describedby="soundNote">
+      <svg aria-hidden="true"><use href="#play"/></svg><span>Escuchar</span>
+    </button>
+    <div class="pick">
+      <button id="earlier" aria-label="Coda anterior"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+      <span id="number" aria-live="polite">Coda 1 de 7</span>
+      <button id="later" aria-label="Coda siguiente"><svg aria-hidden="true"><use href="#next"/></svg></button>
+    </div>
+    <div id="tape" role="img"></div>
+    <button id="slow" aria-pressed="false" aria-label="Reproducir a un cuarto de velocidad">¼×<span>lento</span></button>
+  </section>
+  <div class="legend">
+    <span id="soundNote" role="status">Pulsos sintéticos con los tiempos registrados.</span>
+    <button id="why" aria-haspopup="dialog">Cómo se hizo</button>
+  </div>
+  <nav class="paths" aria-label="Explora Rosetta Coda">
+    <a href="#bitacora" id="readStory"><span>Seguir la historia</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+    <!-- listening -->
+    <a href="/#decoder" hreflang="en"><span>Prueba el quinto clic <small>EN</small></span><svg aria-hidden="true"><use href="#right"/></svg></a>
+  </nav>
+  <section id="bitacora" tabindex="-1" aria-labelledby="family">
+    <div class="chapter">
+      <h2 id="family">Tres generaciones en Dominica</h2>
+      <button id="muteReading">Silenciar fondo</button>
+    </div>
+    <div class="entry">
+      <time datetime="2017">2017</time>
+      <p>Rounder, hija de Lady Oracle, dio a luz a Accra. Era la primera nieta de Lady Oracle.</p>
+    </div>
+    <div class="entry">
+      <time datetime="2022-12-09">9 dic 2022</time>
+      <p>A las 10:51, Lady Oracle, Atwood y Aurora se colocaron en vertical para dormir juntas. A las 11:54, la bitácora menciona a unos buzos. Los cachalotes subieron a la superficie y se alejaron.</p>
+    </div>
+    <div class="entry">
+      <time datetime="2023-07-08">8 jul 2023</time>
+      <p>Rounder volvió a dar a luz. Mientras nacía la cría, Rounder giró y Lady Oracle también se dio vuelta. En las imágenes de ese día se ve a integrantes de dos familias turnarse para levantar a la recién nacida.</p>
+    </div>
+    <p class="field-note">Los siete ritmos se registraron en 2016, antes de estas escenas. Seguimos sin saber qué comunicaban.</p>
+    <div class="references">
+      <!-- long reading -->
+      <button id="fieldSources" aria-haspopup="dialog">Ver fuentes</button>
+      <a href="#marea" id="back">Volver a los clics</a>
+    </div>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog"><button aria-label="Cerrar" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form>
+  <h2 id="guideTitle">La misma coda, tres miradas</h2>
+  <p id="compareNote"></p>
+  <div class="proofs">
+    <button data-choose="marea">
+      <span class="mini" aria-hidden="true"></span>
+      <strong>Marea</strong>
+      <span>Conoce a Lady Oracle y escucha una coda a la vez.</span>
+    </button>
+    <button data-choose="tinta">
+      <span class="mini" aria-hidden="true"></span>
+      <strong>Tinta</strong>
+      <span>Compara los siete ritmos en una partitura. Los detalles se ven mejor en pantalla grande.</span>
+    </button>
+    <button data-choose="cuerdas">
+      <span class="mini" aria-hidden="true"></span>
+      <strong>Cuerdas</strong>
+      <span>Explora de oído. Cada columna es una coda y el tiempo se lee hacia abajo.</span>
+    </button>
+  </div>
+</dialog>
+<dialog id="source" aria-labelledby="sourceTitle">
+  <form method="dialog"><button aria-label="Cerrar" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form>
+  <h2 id="sourceTitle">Cómo se hizo</h2>
+  <p>Una coda es una secuencia breve de clics. Estas siete se atribuyen a la hembra 5712, conocida como Lady Oracle. Se registraron el 24 de abril de 2016 en Dominica.</p>
+  <p id="record"></p>
+  <p id="intervals"></p>
+  <p>Al escuchar oyes pulsos sintéticos. El ritmo procede de los intervalos anotados. La escala de las tres vistas va de 0 a 350 milisegundos. Las cifras en pantalla están redondeadas.</p>
+  <p>Desconocemos las pausas entre codas y lo que comunicaban. Cada clic activa una onda en la ilustración. La forma y la altura de las olas son decisiones artísticas. El grabado ilustra la especie y no identifica a los individuos.</p>
+  <p>«Luz de fondo, miniatura» es una pieza original de 30 segundos generada con Lyria. El mar es ruido filtrado, sin grabaciones de animales. Ambos acompañamientos se apagan al escuchar una coda.</p>
+  <div class="references" id="sources">
+    <a href="https://github.com/pratyushasharma/sw-combinatoriality/blob/7228c8eed2cc27ddd23b74c51aeccec9d762389e/data/DominicaCodas.csv#L8241-L8247">Archivo de clics</a>
+    <a href="https://spermwhalesdominica.com/whales/lady-oracle/">Bitácora de campo</a>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13022504/">Estudio familiar</a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/41886580/">Relevos en el parto</a>
+  </div>
+</dialog>
+<script id="codas" type="application/json">
+[
+  {"id": "dominica:8393", "row": 8241, "ms": [0, 196.472, 298.584]},
+  {"id": "dominica:8394", "row": 8242, "ms": [0, 205.272, 303.904]},
+  {"id": "dominica:8395", "row": 8243, "ms": [0, 200.984, 304.896]},
+  {"id": "dominica:8396", "row": 8244, "ms": [0, 209.08, 314.048]},
+  {"id": "dominica:8397", "row": 8245, "ms": [0, 194.736, 313.24]},
+  {"id": "dominica:8398", "row": 8246, "ms": [0, 219.464, 335.296]},
+  {"id": "dominica:8399", "row": 8247, "ms": [0, 216.4649, 330.8464]}
+]
+</script>
+<script type="module" src="/marea/studio.mjs"></script>
+</body>
+</html>

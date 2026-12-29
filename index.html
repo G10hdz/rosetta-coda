@@ -3,25 +3,142 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Rosetta Coda: Duration Gate Instrument</title>
-  <meta name="description" content="A deterministic duration-gate instrument for sperm-whale coda research. Not a whale translator." />
+  <title>Rosetta Coda · The fifth click</title>
+  <meta name="description" content="Listen to sperm whale rhythms and compare a fifth-click prediction with the measured timing. No semantic claims." />
   <link rel="canonical" href="/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%235fd0c4' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='7' y1='9' x2='7' y2='31'/%3E%3Cline x1='15' y1='6' x2='15' y2='34'/%3E%3Cline x1='23' y1='14' x2='23' y2='26'/%3E%3Cline x1='31' y1='10' x2='31' y2='30'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/demo/styles.css" />
+  <link rel="stylesheet" href="/demo/acoustic.css" />
+  <link rel="stylesheet" href="/demo/decoder.css" />
 </head>
 <body>
-  <div class="particles" aria-hidden="true">
-    <span class="particle"></span><span class="particle"></span><span class="particle"></span>
-    <span class="particle"></span><span class="particle"></span><span class="particle"></span>
-    <span class="particle"></span><span class="particle"></span><span class="particle"></span>
-    <span class="particle"></span><span class="particle"></span><span class="particle"></span>
-    <span class="particle"></span><span class="particle"></span><span class="particle"></span>
-  </div>
-  <div class="whale-bg" aria-hidden="true"></div>
+  <a class="skip-link" href="#listen">Skip to the player</a>
+  <main>
+  <section id="decoder" aria-labelledby="decoder-title">
+    <header class="dec-header">
+      <a class="dec-brand" href="#decoder">
+        <svg viewBox="0 0 38 38" width="35" height="35" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v10m6-16v22M15 3v32m6-22v12m6-17v22m6-16v10"/>
+        </svg>
+        Rosetta Coda
+      </a>
+      <nav aria-label="Decoder">
+        <a class="web-only" href="/marea/" hreflang="es" lang="es">Lady Oracle · ES</a>
+        <a href="#model-errors">Model errors</a>
+        <a class="web-only" href="#duration-study">Duration study</a>
+        <a class="web-only" href="/evidence">Evidence</a>
+      </nav>
+      <label class="dec-file">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 18V4h7l2 3h9v3M3 19h16l3-9H6z"/>
+        </svg>
+        Open results
+        <input type="file" id="results-file" accept=".json,application/json" aria-label="Open local results JSON" />
+      </label>
+    </header>
+    <div class="dec-intro">
+      <div class="dec-whale" aria-hidden="true"></div>
+      <h1 id="decoder-title">Find the fifth click.</h1>
+      <p>Sperm whales make short patterns of clicks called codas.
+        Listen to a rhythm from Dominica, recreated with synthetic clicks.</p>
+    </div>
+    <p class="dec-alert" id="file-error" role="alert" hidden></p>
+    <div id="loading-run" role="status">Reading click timings…</div>
+    <noscript>This instrument needs JavaScript to play and compare the clicks.</noscript>
+    <div id="session" hidden>
+      <div class="dec-toolbar">
+        <div class="dec-pick">
+          <label>Whale <select id="whale-filter" aria-label="Filter by whale"></select></label>
+          <label>Coda <select id="coda-picker" aria-label="Choose a coda"></select></label>
+        </div>
+        <button id="largest-miss" class="dec-link">Largest miss</button>
+        <div class="dec-switch">
+          <button id="prev-coda" aria-label="Previous coda">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <span class="mono" id="position"></span>
+          <button id="next-coda" aria-label="Next coda">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
 
-  <a class="skip-link" href="#hypothesis">Skip to hypothesis</a>
+      <div class="dec-desk">
+        <section class="dec-listen" aria-label="Play or tap the rhythm">
+          <div class="dec-labels">
+            <h2>Click timing</h2>
+            <span id="timing-source"></span>
+          </div>
+          <div class="dec-score">
+            <div id="click-track" role="group" aria-label="Click onsets. Press a numbered mark to hear a click.">
+              <div class="dec-axis"></div>
+              <div id="plot"></div>
+              <div id="playhead" hidden></div>
+            </div>
+            <ol id="gaps" aria-label="Gaps between the first four clicks"></ol>
+          </div>
+          <div class="dec-controls">
+            <button class="dec-button dec-primary" id="listen">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M4 2 18 10 4 18Z"/></svg>
+              <span>Play first 4</span>
+            </button>
+            <select id="speed" aria-label="Playback speed">
+              <option value="1">1× speed</option>
+              <option value="0.5">½× speed</option>
+              <option value="0.25">¼× speed</option>
+            </select>
+            <button id="tap-fifth" class="dec-button">Tap click 5 <kbd>Space</kbd></button>
+          </div>
+          <p id="play-status" class="dec-help" role="status"></p>
+          <p class="dec-alert" id="sound-error" role="alert" hidden></p>
+        </section>
 
-  <main class="instrument" aria-label="Rosetta Coda duration-gate instrument">
+        <section class="dec-result" aria-labelledby="result-title">
+          <div class="dec-labels">
+            <h2 id="result-title">The last gap</h2>
+            <span id="method"></span>
+          </div>
+          <div id="verdict" aria-live="polite" aria-atomic="true"></div>
+          <button class="dec-button" id="advance">
+            <span>Predict click 5</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+          <div id="audition" hidden>
+            <button class="dec-link" id="hear-estimate"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg>Play prediction</button>
+            <button class="dec-link" id="hear-actual" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg>Play observed</button>
+          </div>
+        </section>
+      </div>
+      <p class="dec-origin">
+        <span>We measure the rhythm of known five-click codas. Their meaning is unknown.</span>
+        <span id="run-source"></span>
+      </p>
+
+      <details id="own-rhythm" class="dec-notes">
+        <summary>Tap your own rhythm</summary>
+        <div class="dec-custom">
+          <div>
+            <p>Tap four times, less than two seconds apart. Listen for the fifth click at normal speed.</p>
+            <p class="dec-help">Your taps have no measured whale ending. The calibration band does not apply.</p>
+          </div>
+          <button class="dec-button" id="tap-own">Tap 1 of 4</button>
+          <button id="reset-own" class="dec-link">Reset</button>
+        </div>
+        <p id="own-result" role="status"></p>
+      </details>
+      <details class="dec-notes" id="method-notes">
+        <summary>How timing and uncertainty work</summary>
+        <div id="provenance"></div>
+      </details>
+    </div>
+    <section class="dec-evaluation" id="model-errors" aria-labelledby="errors-title">
+      <h2 id="errors-title">How far off is the prediction?</h2>
+      <div id="acoustic-results"></div>
+    </section>
+  </section>
+
+  <!-- Historical instrument -->
+  <section class="instrument" id="duration-study" aria-label="Rosetta Coda duration-gate instrument">
     <span class="frame-mark frame-mark--tl" aria-hidden="true"></span>
     <span class="frame-mark frame-mark--tr" aria-hidden="true"></span>
     <span class="frame-mark frame-mark--bl" aria-hidden="true"></span>
@@ -42,7 +159,7 @@
           </svg>
         </span>
         <div class="ident__text">
-          <h1>Rosetta&nbsp;Coda</h1>
+          <h2>Duration study</h2>
           <p class="ident__sub"><span class="ident__tag">Not a whale translator</span><span class="ident__sep" aria-hidden="true">·</span>Duration gate <span class="mono">SPEC-004</span></p>
         </div>
       </div>
@@ -127,9 +244,12 @@
         <span>No semantic claims.</span>
       </div>
     </section>
+  </section>
   </main>
 
   <div class="toast" id="toast" role="alert" hidden></div>
   <script src="/demo/app.js" defer></script>
+  <script src="/demo/acoustic.js" defer></script>
+  <script type="module" src="/demo/decoder.js"></script>
 </body>
 </html>
