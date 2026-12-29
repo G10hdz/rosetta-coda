@@ -1,0 +1,54 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-29T04:24:32.263Z",
+        "reason": "DESIGN.md specifies Inter for the instrument headings and labels."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-29T04:24:32.281Z",
+        "reason": "Browser checks in tests/decoder-layout.browser.js verify section padding, clamp values and grid gutters at 320-1440px. The evidence divider is removed on narrow screens."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "demo/styles.css",
+          "index.html"
+        ],
+        "createdAt": "2026-12-29T04:24:32.298Z",
+        "reason": "DESIGN.md specifies the panel top line, color-coded funnel step and coral preview border. The redundant keypoint stripe was removed."
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-29T04:24:32.314Z",
+        "reason": "The skeletonShimmer pseudo-element marks an empty loading placeholder. No text scrolls. The funnel replaces it when data arrives and reduced motion ends it immediately."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "scripts/lady_oracle.es.html"
+        ],
+        "createdAt": "2026-12-29T06:34:59.164Z",
+        "reason": "The three chapter separators use clamp(36px,6vw,73px) for vertical padding. Browser measurements at 320px and 1440px confirm 36px and 73px of space before the first child."
+      }
+    ]
+  }
+}
