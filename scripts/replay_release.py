@@ -11,6 +11,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -38,6 +39,30 @@ SEALED = [
     "report_json",
     "report_md",
 ]
+
+
+def historical_evidence_hash(run_dir: Path) -> str:
+    """Rebuild the 0.1.0 document for offline comparison only. Never send it to an analyst."""
+    artifacts = json.loads((run_dir / "manifest.json").read_text())["artifacts"]
+    gate = json.loads((run_dir / "spec-004-duration-gate.json").read_text())
+    features = json.loads((run_dir / "spec-007-featureset.json").read_text())
+    evidence = {
+        "schema_version": "0.1.0",
+        "gate": gate,
+        "partition_contrasts": features["partition_contrasts"],
+        "whale_feature_means": features["whale_feature_means"],
+        "feature_records_sample": sorted(
+            features["partition_features"], key=lambda row: row["coda_id"]
+        )[:60],
+        "evidence_manifest": {
+            key: artifacts[key]["sha256"] for key in DETERMINISTIC if key != "evidence"
+        },
+        "notes": [
+            f"{name}: not_observable (no WAV input in this run)"
+            for name in ("spectral_quality", "formants", "edge_coarticulation")
+        ],
+    }
+    return hashlib.sha256((json.dumps(evidence, indent=2, sort_keys=True) + "\n").encode()).hexdigest()
 
 
 def replay(release_dir: Path) -> dict:
@@ -85,6 +110,8 @@ def replay(release_dir: Path) -> dict:
                 )
                 continue
             actual = sha256_file(replay_path)
+            if name == "evidence" and "-fit-v2-" not in manifest["run_id"]:
+                actual = historical_evidence_hash(replay_dir)
             checks.append(
                 {
                     "kind": "deterministic",

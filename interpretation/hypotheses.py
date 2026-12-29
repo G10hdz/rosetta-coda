@@ -9,13 +9,16 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from analysis.split import split_whales
 from contracts.models import (
     AnalystEvidence,
+    AnalystGate,
     FeatureSet,
     GateResult,
     GateState,
     ModelCallRecord,
 )
+from phonology.features import partition_contrasts, whale_feature_means
 
 # OpenAI-compatible default (DeepSeek). Override with ROSETTA_MODEL / ROSETTA_BASE_URL.
 DEFAULT_MODEL = os.environ.get("ROSETTA_MODEL", "deepseek-chat")
@@ -32,8 +35,8 @@ the supplied document. Include plausible alternatives, decisive falsifiers,
 uncertainty, and limitations. Do not invent measurements or external facts."""
 
 _EVIDENCE_CONTEXT = (
-    "The evidence document is an analyst evidence bundle: `gate` holds the "
-    "frozen SPEC-004 reproduction-gate artifact, `partition_contrasts` the "
+    "Only fit whales are shown. `gate` holds the "
+    "SPEC-004 prerequisite verdict only, `partition_contrasts` the "
     "bootstrapped a-i feature contrasts, `whale_feature_means` per-whale "
     "aggregates, and `feature_records_sample` a deterministic sample of "
     "per-coda feature records."
@@ -256,23 +259,28 @@ def build_analyst_evidence(
     feature_set: FeatureSet,
     *,
     sample_size: int = 60,
-    evidence_manifest: dict[str, str] | None = None,
 ) -> AnalystEvidence:
-    """Freeze the evidence bundle handed to the analyst model."""
+    """Recompute every analyst-visible measurement from fit whales alone."""
     if gate.state != GateState.pass_:
         raise ValueError("analyst evidence requires a passing scientific gate")
-    sample = sorted(feature_set.partition_features, key=lambda f: f.coda_id)[
-        :sample_size
-    ]
+    rows = feature_set.partition_features
+    groups = split_whales([row.whale_id_raw for row in rows])
+    fit = [row for row in rows if row.whale_id_raw in groups["fit"]]
+    if not fit:
+        raise ValueError("no fit whales available for analyst evidence")
+    fit.sort(key=lambda row: row.coda_id)
+    payload = json.dumps(
+        [row.model_dump(mode="json") for row in fit], sort_keys=True, allow_nan=False
+    ).encode()
     notes: list[str] = []
     for name in ("spectral_quality", "formants", "edge_coarticulation"):
         notes.append(f"{name}: not_observable (no WAV input in this run)")
     return AnalystEvidence(
-        gate=gate,
-        partition_contrasts=feature_set.partition_contrasts,
-        whale_feature_means=feature_set.whale_feature_means,
-        feature_records_sample=sample,
-        evidence_manifest=evidence_manifest or {},
+        gate=AnalystGate(state=gate.state),
+        partition_contrasts=partition_contrasts(fit),
+        whale_feature_means=whale_feature_means(fit),
+        feature_records_sample=fit[:sample_size],
+        evidence_manifest={"fit_features_sha256": hashlib.sha256(payload).hexdigest()},
         notes=notes,
     )
 

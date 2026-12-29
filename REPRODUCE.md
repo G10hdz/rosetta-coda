@@ -11,11 +11,21 @@ uv sync
 uv run python -m scripts.replay_release
 ```
 
-Expected output ends with:
+An exact match ends with:
 
 ```
 verified: 7/7 deterministic replayed, 6/6 sealed verified
 ```
+
+### Numerical replay on macOS arm64
+
+With Python 3.11.15 and NumPy 2.4.6 linked to Accelerate, the locked inputs
+replayed 4/7 deterministic artifacts byte-for-byte and verified 6/6 sealed
+artifacts. Only `rubato_slope` differed in the phonology records (maximum
+absolute difference 4.45e-16 or less). This changes the feature set and
+historical evidence hashes. The strict replay returns failure in this case.
+Keep the original release and its digests intact. Two fresh runs on that
+environment produced identical evidence.
 
 ## What is replayed vs. sealed
 
@@ -42,9 +52,14 @@ uv run python -m scripts.run_pipeline            # full run, needs ROSETTA_API_K
 uv run python -m scripts.run_pipeline --no-model # deterministic stages only
 ```
 
-Outputs land in `artifacts/runs/pipeline-<dataset-hash>-<codamd-hash>/`; the
-run id is derived from input hashes, so identical inputs always produce the
-same run directory.
+New runs use `artifacts/runs/pipeline-<dataset-hash>-<codamd-hash>-fit-v2-<unique>/`.
+Each invocation creates a fresh directory, including repeated runs on identical
+inputs. Compare the evidence digest across runs. Paths and run IDs differ.
+
+Replay reconstructs the original 0.1.0 evidence in memory for hash comparison
+only. Its hypotheses saw all four whales, so its calibration is historical
+and cannot establish independent replication. New evidence uses only the fit
+whales. See [the corpus audit](docs/acoustic-evaluation.md).
 
 Environment: Python 3.11+, dependencies locked in `uv.lock`.
 

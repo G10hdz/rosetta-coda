@@ -1,0 +1,28 @@
+.acoustic {
+  color: var(--bone, #e4f1f5);
+  font: 0.9rem/1.5 var(--body, system-ui);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.acoustic p { margin: 0 0 0.9rem; max-width: 80ch; }
+.acoustic strong, .acoustic table strong { color: var(--foam, #86e0ce); font-weight: 650; }
+.ac-charts { display: grid; gap: 1rem 2.4rem; grid-template-columns: 1fr 1fr; margin: 1.15rem 0; }
+.ac-chart h4 { font-size: 0.93rem; margin: 0 0 0.5rem; font-weight: 550; }
+.ac-bar { display: grid; align-items: center; grid-template-columns: 7.5em 1fr 6em; gap: 0.55rem; line-height: 1.95; font-size: 0.84rem; }
+.ac-bar strong { text-align: right; font-family: var(--mono, monospace); }
+.ac-track { background: #71889730; border-radius: 2px; }
+.ac-track i { display: block; height: 0.45rem; border-radius: inherit; background: var(--teal, #5fd0c4); }
+.ac-chart + .ac-chart .ac-track i { background: var(--amber, #f2ca77); }
+.acoustic table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.acoustic caption { text-align: left; color: var(--muted, #abc3cf); padding-bottom: 0.4rem; }
+.acoustic td, .acoustic th { padding: 0.33rem 0.45rem; text-align: right; border-bottom: 1px solid #748e9d36; }
+.acoustic th { font-weight: 500; color: var(--muted, #abc3cf); }
+.acoustic th:first-child { text-align: left; padding-left: 0; }
+.acoustic td:last-child, .acoustic th:last-child { padding-right: 0; }
+@container (max-width: 660px) { .ac-charts { grid-template-columns: 1fr; } }
+@container (max-width: 420px) {
+  .acoustic table, .ac-bar { font-size: 0.76rem; }
+  .acoustic th, .acoustic td { padding-inline: 0.15rem; }
+}
+.ac-cv { margin-top: 1.4rem; }
+.ac-cv h3 { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 550; }

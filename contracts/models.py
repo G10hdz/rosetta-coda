@@ -335,16 +335,22 @@ class FeatureSet(BaseModel):
     details: dict[str, Any] = Field(default_factory=dict)
 
 
+class AnalystGate(BaseModel, extra="forbid"):
+    """Only the prerequisite verdict can cross into the fit partition."""
+
+    state: GateState
+
+
 class AnalystEvidence(BaseModel):
     """Frozen evidence bundle handed to the analyst model.
 
     Everything the model may cite lives inside this document; evidence_refs
     are validated as JSON Pointers against it. Deterministic sample: the
-    first N gate-partition feature records by coda_id sort.
+    first N fit feature records by coda_id sort.
     """
 
-    schema_version: str = SchemaVersion.v0_1_0.value
-    gate: GateResult
+    schema_version: str = "0.2.0"
+    gate: AnalystGate
     partition_contrasts: list[FeatureContrast] = Field(default_factory=list)
     whale_feature_means: list[WhaleFeatureMean] = Field(default_factory=list)
     feature_records_sample: list[PhonologyFeature] = Field(default_factory=list)

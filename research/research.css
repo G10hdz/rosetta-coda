@@ -534,3 +534,11 @@ table.data tr.is-sig td:first-child { box-shadow: inset 2px 0 0 var(--foam); }
   .whale-bg { display: none; }
   .ident__mark .ct-line { animation: none; opacity: 0.7; }
 }
+
+.console > *, main > *, .foot > * { min-width: 0; }
+.acoustic summary { cursor: pointer; padding: 0.75rem 0; color: var(--teal); }
+.footnote a { color: var(--teal); text-underline-offset: 0.16em; }
+#acoustic-split dd { white-space: nowrap; }
+@media (max-width: 660px) {
+  #acoustic-split .stats { grid-template-columns: 1fr; }
+}
